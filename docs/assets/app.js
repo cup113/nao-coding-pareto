@@ -6,7 +6,7 @@ import {
   onLocaleChange,
   setLocale,
   t,
-} from "./i18n.js?v=20261205-plan-1";
+} from "./i18n.js?v=20261205-plan-3";
 import {
   CATEGORY_CHART_CONFIG,
   CATEGORY_ORDER,
@@ -1700,10 +1700,88 @@ function formatPlanConfidence(value) {
   return key ? t(key) : label;
 }
 
-function formatPlanDisplayName(plan) {
-  const name = String(plan?.plan ?? "");
+function formatPlanDisplayName(plan, { compact = false } = {}) {
+  const name = String((compact && plan?.short) || plan?.plan || "");
   if (!plan?.legacy) return name;
   return name.replace(/\s*（老档）\s*/g, "").trim() || name;
+}
+
+const PLAN_LEVEL_KEYS = new Map([
+  ["low", "plan.manual.level.low"],
+  ["medium", "plan.manual.level.medium"],
+  ["high", "plan.manual.level.high"],
+]);
+
+function formatPlanConfidenceLevel(value) {
+  const label = String(value ?? "").trim().toLowerCase();
+  const key = PLAN_LEVEL_KEYS.get(label);
+  return key ? t(key) : String(value ?? "").trim();
+}
+
+function planSourceLeverage(plan) {
+  if (Number.isFinite(Number(plan?.sourceLeverage))) return Number(plan.sourceLeverage);
+  if (Number.isFinite(Number(plan?.borrowedFrom?.leverage))) return Number(plan.borrowedFrom.leverage);
+  return null;
+}
+
+function planProvenanceTitle(plan) {
+  const parts = [];
+  if (plan?.manual) {
+    if (plan.manual.note) parts.push(plan.manual.note);
+    if (plan.manual.source) parts.push(`${t("plan.drawer.source")}: ${plan.manual.source}`);
+    if (plan.manual.updated) parts.push(plan.manual.updated);
+    const source = planSourceLeverage(plan);
+    if (source !== null && source !== Number(plan.leverage)) {
+      parts.push(`${t("plan.drawer.source")} ${formatPlanLeverage(source)}`);
+    }
+  }
+  if (plan?.borrowed) {
+    if (plan.borrowedFrom?.family) parts.push(`${t("plan.drawer.from")} ${plan.borrowedFrom.family}`);
+    if (Number.isFinite(Number(plan.borrowedFrom?.leverage))) {
+      parts.push(`${t("plan.drawer.source")} ${formatPlanLeverage(plan.borrowedFrom.leverage)}`);
+    }
+  }
+  if (plan?.manual?.stale || plan?.borrowStale) parts.push(t("plan.tag.stale"));
+  return parts.filter(Boolean).join(" · ");
+}
+
+function planProvenanceTags(plan) {
+  const tags = [];
+  if (plan?.manual) {
+    const level = formatPlanConfidenceLevel(plan.manual.confidence);
+    tags.push({
+      className: "plan-drawer-tag--manual",
+      text: level ? `${t("plan.tag.manual")} · ${level}` : t("plan.tag.manual"),
+      title: planProvenanceTitle(plan),
+    });
+  }
+  if (plan?.borrowed) {
+    const level = formatPlanConfidenceLevel(plan.borrowConfidence);
+    tags.push({
+      className: "plan-drawer-tag--borrowed",
+      text: level ? `${t("plan.tag.borrowed")} · ${level}` : t("plan.tag.borrowed"),
+      title: planProvenanceTitle(plan),
+    });
+  }
+  if (plan?.manual?.stale || plan?.borrowStale) {
+    tags.push({
+      className: "plan-drawer-tag--stale",
+      text: t("plan.tag.stale"),
+      title: planProvenanceTitle(plan),
+    });
+  }
+  return tags;
+}
+
+function renderPlanProvenanceTags(plan) {
+  return planProvenanceTags(plan)
+    .map(
+      (tag) =>
+        `<span class="plan-drawer-tag ${tag.className}" title="${escapeHtml(tag.title)}">${escapeHtml(
+          tag.text
+        )}</span>`
+    )
+    .join("");
 }
 
 function renderPlanBudget() {
@@ -1791,7 +1869,13 @@ function appendPlanCellContent(target, data) {
 
     const plan = document.createElement("span");
     plan.className = "codev3-plan-name";
-    plan.textContent = data.plan.plan;
+    if (data.plan.manual) plan.classList.add("codev3-plan-name--manual");
+    if (data.plan.borrowed) plan.classList.add("codev3-plan-name--borrowed");
+    plan.textContent = formatPlanDisplayName(data.plan, { compact: true });
+    const fullName = formatPlanDisplayName(data.plan);
+    const provenance = planProvenanceTitle(data.plan);
+    plan.title = [data.plan.vendor, fullName, provenance].filter(Boolean).join(" · ");
+    plan.setAttribute("aria-label", [data.plan.vendor, fullName, provenance].filter(Boolean).join(" · "));
     result.appendChild(plan);
   } else {
     const price = document.createElement("span");
@@ -1884,15 +1968,23 @@ function renderPlanDrawer() {
       )}</span></span>`
     : `<span class="codev3-status">${escapeHtml(rawValue)}</span>`;
 
+  const bestSource = best ? planSourceLeverage(best.plan) : null;
+  const bestSourceLine =
+    best && bestSource !== null && bestSource !== Number(best.plan.leverage)
+      ? ` · ${t("plan.drawer.source")} ${formatPlanLeverage(bestSource)}`
+      : "";
+
   const priceBlock = best
     ? `<div class="plan-drawer-price-block">
         <span class="plan-drawer-price">${formatPlanMoney(best.actual)}</span>
         <span class="plan-drawer-price-label">${t("plan.drawer.price")}</span>
-        <span class="plan-drawer-plan">${escapeHtml(best.plan.vendor)} · ${escapeHtml(formatPlanDisplayName(best.plan))}</span>
+        <span class="plan-drawer-plan">${escapeHtml(best.plan.vendor)} · ${escapeHtml(
+          formatPlanDisplayName(best.plan)
+        )}${renderPlanProvenanceTags(best.plan)}</span>
       </div>
       <div class="plan-drawer-side">${t("plan.drawer.list")} ${
         typeof listCny === "number" ? formatPlanMoney(listCny) : "—"
-      }<br>${t("plan.drawer.leverage")} ${formatPlanLeverage(best.plan.leverage)} · ${t(
+      }<br>${t("plan.drawer.leverage")} ${formatPlanLeverage(best.plan.leverage)}${bestSourceLine} · ${t(
         "plan.drawer.monthly"
       )} ${formatPlanMoney(best.plan.monthlyCny)}</div>`
     : `<div class="plan-drawer-price-block">
@@ -1929,12 +2021,25 @@ function renderPlanDrawer() {
       const confidence = plan.confidence
         ? `<span class="plan-drawer-tag">${escapeHtml(formatPlanConfidence(plan.confidence))}</span>`
         : "";
+      const provenance = renderPlanProvenanceTags(plan);
+      const source = planSourceLeverage(plan);
+      const sourceLine =
+        source !== null && source !== Number(plan.leverage)
+          ? `<span class="plan-drawer-leverage-source">${t("plan.drawer.source")} ${formatPlanLeverage(
+              source
+            )}</span>`
+          : "";
+      const planTitle = escapeHtml(
+        [plan.vendor, formatPlanDisplayName(plan), planProvenanceTitle(plan)].filter(Boolean).join(" · ")
+      );
       return `<tr class="${classes}">
-        <td><span class="plan-drawer-plan-name">${escapeHtml(formatPlanDisplayName(plan))}</span><span class="plan-drawer-vendor">${escapeHtml(
+        <td><span class="plan-drawer-plan-name" title="${planTitle}">${escapeHtml(
+          formatPlanDisplayName(plan)
+        )}</span><span class="plan-drawer-vendor">${escapeHtml(
           plan.vendor
-        )}${confidence}${legacy}</span></td>
+        )}${provenance}${confidence}${legacy}</span></td>
         <td>${formatPlanMoney(plan.monthlyCny)}</td>
-        <td>${formatPlanLeverage(plan.leverage)}</td>
+        <td><span class="plan-drawer-leverage">${formatPlanLeverage(plan.leverage)}</span>${sourceLine}</td>
         <td ${isBest ? 'class="is-best"' : ""}>${actual === null ? "—" : formatPlanMoney(actual)}</td>
       </tr>`;
     })
@@ -2120,7 +2225,7 @@ function buildExportCell(header, rawValue, columnIndex, modelColumnIndex, isThin
       const planData = getPlanCellData(rowId, header, rawValue);
       cell.text = `${parsed.rank !== null ? `${parsed.rank}/` : ""}${parsed.grade}`;
       cell.sub = planData?.plan
-        ? `${formatPlanMoney(planData.actualCny)} · ${planData.plan.plan}`
+        ? `${formatPlanMoney(planData.actualCny)} · ${formatPlanDisplayName(planData.plan)}`
         : formatCodeV3Price(parsed.price);
       cell.tone = `grade-${parsed.gradeBase.toLowerCase()}`;
       cell.bold = true;
@@ -3262,8 +3367,11 @@ function renderTable() {
         td.classList.add("codev3-cell--plan");
         td.tabIndex = 0;
         td.setAttribute("role", "button");
+        const planProvenance = planData.plan ? planProvenanceTitle(planData.plan) : "";
         const planHint = planData.plan
-          ? `${formatPlanMoney(planData.actualCny)} · ${planData.plan.plan}`
+          ? `${formatPlanMoney(planData.actualCny)} · ${formatPlanDisplayName(planData.plan)}${
+              planProvenance ? ` · ${planProvenance}` : ""
+            }`
           : formatCodeV3Price(planData.listRaw) || "";
         td.setAttribute(
           "aria-label",

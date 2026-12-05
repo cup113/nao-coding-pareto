@@ -34,6 +34,8 @@ import { readCsvObjects } from "./lib/csv.mjs";
 
 const ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), "..");
 const DEFAULT_OUT = path.join(ROOT, "docs/data/pricing/plan-pricing.json");
+const DEFAULT_OVERRIDES = path.join(ROOT, "scripts/leverage-overrides.json");
+const DEFAULT_DISPLAY = path.join(ROOT, "scripts/plan-display.json");
 const BENCHMARK_DIR = path.join(ROOT, "docs/data/code_v3");
 
 // The two datasets name the same model differently. Stripping the maker prefix
@@ -46,7 +48,12 @@ const leveragePath = path.resolve(args.leverage || path.join(ROOT, "docs/data/pr
 const metaPath = path.resolve(args.meta || path.join(ROOT, "docs/data/pricing/meta.json"));
 const benchmarkPath = path.resolve(args.benchmark || defaultBenchmarkPath(args.month));
 const outPath = path.resolve(args.out || DEFAULT_OUT);
+const overridesPath = path.resolve(args.overrides || DEFAULT_OVERRIDES);
+const displayPath = path.resolve(args.display || DEFAULT_DISPLAY);
 const aliases = loadAliases(args.aliases);
+const overrides = loadOverrides(overridesPath);
+const display = loadPlanDisplay(displayPath);
+const strictStale = Boolean(args["strict-stale"]);
 
 for (const file of [leveragePath, benchmarkPath]) {
   if (!fs.existsSync(file)) fail(`input not found: ${file}`);
@@ -59,6 +66,21 @@ const warnings = [];
 
 if (!leverageRows.length) fail("leverage.csv is empty");
 if (!body.length) fail("benchmark CSV is empty");
+
+const adjustmentReport = applyAdjustments(leverageRows, overrides.adjust, meta, warnings);
+if (strictStale && adjustmentReport.some((item) => item.stale)) {
+  fail("an adjustment references an older source snapshot; review it or rerun without --strict-stale");
+}
+const planIndex = new Map();
+for (const row of leverageRows) {
+  if (!planIndex.has(row.plan_id)) {
+    planIndex.set(row.plan_id, {
+      id: row.plan_id,
+      plan: row.plan,
+      legacy: row.plan_legacy === "1",
+    });
+  }
+}
 
 const modelIndex = header.findIndex((name) => /^(model|模型)$/i.test(name.trim()));
 if (modelIndex !== 0) fail(`unexpected benchmark header: ${header.join(",")}`);
@@ -201,6 +223,12 @@ for (const cells of body) {
   models.push(model);
 }
 
+const addPlanReport = applyAddPlans(models, overrides.addPlans, byFamily, meta, warnings);
+if (strictStale && addPlanReport.some((item) => item.stale)) {
+  fail("a borrowed plan references an older source snapshot; review it or rerun without --strict-stale");
+}
+applyDisplayNames(models, display, warnings, [...planIndex.values()]);
+
 const taskStats = tasks.map((task) => {
   const cells = models.map((model) => model.tasks[task.id]).filter(Boolean);
   const prices = cells
@@ -233,6 +261,16 @@ const payload = {
       month: benchmarkMonth(benchmarkPath),
       csv: path.relative(path.join(ROOT, "docs"), benchmarkPath).replace(/\\/g, "/"),
     },
+    manual: {
+      file: path.relative(ROOT, overridesPath).replace(/\\/g, "/"),
+      adjustments: adjustmentReport.length,
+      rules: overrides.addPlans.length,
+      borrowedPlans: addPlanReport.length,
+    },
+    display: {
+      file: path.relative(ROOT, displayPath).replace(/\\/g, "/"),
+      aliases: Object.keys(display.plans).length,
+    },
   },
   benchmark: {
     modelCount: models.length,
@@ -262,13 +300,24 @@ for (const model of models) {
       vendor: plan.vendor,
       plan: plan.plan,
       full: plan.full,
+      short: plan.short,
       monthlyCny: plan.monthlyCny,
       leverage: plan.leverage,
+      ...(Number.isFinite(plan.sourceLeverage) ? { sourceLeverage: plan.sourceLeverage } : {}),
       legacy: plan.legacy,
       confidence: plan.confidence,
       priceConfidence: plan.priceConfidence,
       offPeakLeverage: plan.offPeakLeverage,
       sourceCount: plan.sourceCount,
+      ...(plan.manual ? { manual: plan.manual } : {}),
+      ...(plan.borrowed
+        ? {
+            borrowed: true,
+            borrowConfidence: plan.borrowConfidence,
+            borrowedFrom: plan.borrowedFrom,
+            ...(plan.borrowStale ? { borrowStale: true } : {}),
+          }
+        : {}),
     })),
   };
 }
@@ -281,6 +330,8 @@ const appPayload = {
   leverage_generated: meta?.source_page?.generated ?? "",
   leverage_source: meta?.source_page?.source ?? "",
   benchmark_month: benchmarkMonth(benchmarkPath),
+  manual_adjustments: adjustmentReport.length,
+  borrowed_plans: addPlanReport.length,
   models: appModels,
 };
 const appPath = path.join(path.dirname(outPath), "plan-leverage.json");
@@ -296,6 +347,21 @@ console.log(
     0
   )}`
 );
+console.log(
+  `Manual: ${adjustmentReport.length} adjustment(s), ${addPlanReport.length} borrowed plan(s); aliases: ${
+    Object.keys(display.plans).length
+  }`
+);
+for (const item of adjustmentReport) {
+  console.log(
+    `  - adjust ${item.planId} / ${item.family}: ${item.before} -> ${item.after}${item.stale ? " (stale snapshot)" : ""}`
+  );
+}
+for (const item of addPlanReport) {
+  console.log(
+    `  - borrow ${item.planId} for ${item.target} from ${item.from}: ${item.leverage}${item.stale ? " (stale snapshot)" : ""}`
+  );
+}
 console.log(`Wrote ${path.relative(ROOT, outPath)} (${(bytes / 1024).toFixed(1)} KB)`);
 console.log(`Wrote ${path.relative(ROOT, appPath)} (${(appBytes / 1024).toFixed(1)} KB)`);
 
@@ -316,6 +382,10 @@ function parseArgs(argv) {
     const token = argv[i];
     if (!token.startsWith("--")) continue;
     const key = token.slice(2);
+    if (key === "strict-stale") {
+      out[key] = true;
+      continue;
+    }
     const value = argv[i + 1];
     if (value === undefined || value.startsWith("--")) fail(`missing value for --${key}`);
     out[key] = value;
@@ -355,6 +425,29 @@ function loadAliases(file) {
     return { overrides: parsed.overrides ?? {} };
   } catch (error) {
     fail(`could not read aliases: ${error.message}`);
+  }
+}
+
+function loadOverrides(file) {
+  if (!fs.existsSync(file)) fail(`overrides not found: ${file}`);
+  try {
+    const parsed = JSON.parse(fs.readFileSync(file, "utf8"));
+    return {
+      adjust: Array.isArray(parsed?.adjust) ? parsed.adjust : [],
+      addPlans: Array.isArray(parsed?.addPlans) ? parsed.addPlans : [],
+    };
+  } catch (error) {
+    fail(`could not read overrides: ${error.message}`);
+  }
+}
+
+function loadPlanDisplay(file) {
+  if (!fs.existsSync(file)) fail(`plan display names not found: ${file}`);
+  try {
+    const parsed = JSON.parse(fs.readFileSync(file, "utf8"));
+    return { plans: parsed?.plans && typeof parsed.plans === "object" ? parsed.plans : {} };
+  } catch (error) {
+    fail(`could not read plan display names: ${error.message}`);
   }
 }
 
@@ -446,10 +539,263 @@ function buildPlans(rows) {
         sourceCount: numberOrNull(row.source_count),
         offPeakLeverage: offPeak.has(row.plan_id) ? round(offPeak.get(row.plan_id), 4) : null,
         maker: row.maker,
+        sourceLeverage: numberOrNull(row.source_leverage_exact),
+        manual: normalizeManual(row.manual, row.manual_stale),
+        borrowed: false,
+        borrowConfidence: null,
+        borrowedFrom: null,
+        borrowStale: false,
+        short: null,
       };
     })
     .filter(Boolean)
     .sort((a, b) => a.monthlyCny - b.monthlyCny || a.vendor.localeCompare(b.vendor) || a.plan.localeCompare(b.plan));
+}
+
+function applyAdjustments(rows, adjustments, meta, warnings) {
+  const list = Array.isArray(adjustments) ? adjustments : [];
+  const touched = new Set();
+  const report = [];
+
+  for (const item of list) {
+    validateAdjustment(item);
+    const matches = rows.filter(
+      (row) =>
+        row.plan_id === item.plan_id &&
+        row.model_family === item.model_family &&
+        (!item.effort || row.effort === item.effort)
+    );
+    if (!matches.length) {
+      fail(`adjustment matched no row: ${item.plan_id} / ${item.model_family}${item.effort ? ` / ${item.effort}` : ""}`);
+    }
+    for (const row of matches) {
+      if (touched.has(row)) {
+        fail(`row matched by more than one adjustment: ${item.plan_id} / ${row.model_family}`);
+      }
+      touched.add(row);
+
+      const source = finiteNumber(row.leverage_exact) ?? finiteNumber(row.leverage_published);
+      if (source === null || source <= 0) {
+        fail(`adjustment target has no positive leverage: ${item.plan_id} / ${row.model_family}`);
+      }
+      const multiplier = item.usage_multiplier === undefined ? null : Number(item.usage_multiplier);
+      const effective = multiplier === null ? Number(item.leverage) : source * multiplier;
+      if (!Number.isFinite(effective) || effective <= 0) {
+        fail(`adjustment produced a non-positive leverage: ${item.plan_id} / ${row.model_family}`);
+      }
+
+      row.source_leverage_exact = row.leverage_exact;
+      row.source_leverage_published = row.leverage_published;
+      row.source_leverage_min = row.leverage_min;
+      row.source_leverage_max = row.leverage_max;
+      row.leverage_exact = round(effective, 4);
+      if (multiplier === null) {
+        row.leverage_min = round(effective, 4);
+        row.leverage_max = round(effective, 4);
+      } else {
+        row.leverage_min = scaleNumber(row.leverage_min, multiplier);
+        row.leverage_max = scaleNumber(row.leverage_max, multiplier);
+      }
+      row.manual = item;
+      row.manual_stale = isStaleSnapshot(item.source_snapshot, meta);
+      report.push({
+        planId: item.plan_id,
+        family: item.model_family,
+        before: round(source, 4),
+        after: round(effective, 4),
+        stale: row.manual_stale,
+      });
+    }
+  }
+
+  return report;
+}
+
+function applyAddPlans(models, rules, byFamily, meta, warnings) {
+  const list = Array.isArray(rules) ? rules : [];
+  const report = [];
+
+  for (const rule of list) {
+    validateAddRule(rule);
+    const targets = models.filter((model) => model.family === rule.target_family);
+    if (!targets.length) fail(`addPlans target has no matched model: ${rule.target_family}`);
+    const effort = rule.effort || targets[0].tier || "max";
+    const donorRows = byFamily.get(rule.from_family)?.get(effort);
+    if (!donorRows || !donorRows.length) {
+      fail(`addPlans donor has no rows: ${rule.from_family} / ${effort}`);
+    }
+    const donorById = new Map(buildPlans(donorRows).map((plan) => [plan.id, plan]));
+
+    for (const target of targets) {
+      for (const planId of rule.plan_ids) {
+        const donor = donorById.get(planId);
+        if (!donor) fail(`addPlans donor plan not found: ${rule.from_family} / ${planId}`);
+        if (donor.legacy) fail(`addPlans donor plan is discontinued: ${planId}`);
+        if (target.plans.some((plan) => plan.id === planId)) {
+          warnings.push(`addPlans skipped existing ${planId} on ${target.family}`);
+          continue;
+        }
+
+        const stale = isStaleSnapshot(rule.source_snapshot, meta);
+        target.plans.push({
+          ...donor,
+          leveragePublished: null,
+          leverageMin: null,
+          leverageMax: null,
+          offPeakLeverage: null,
+          sourceCount: null,
+          confidence: "推导值",
+          sourceLeverage: donor.sourceLeverage ?? donor.leverage,
+          manual: null,
+          borrowed: true,
+          borrowConfidence: rule.confidence,
+          borrowedFrom: {
+            family: rule.from_family,
+            planId,
+            effort,
+            leverage: donor.leverage,
+            confidence: donor.confidence,
+          },
+          borrowStale: stale,
+          short: null,
+        });
+        report.push({
+          target: target.family,
+          from: rule.from_family,
+          planId,
+          leverage: donor.leverage,
+          stale,
+        });
+      }
+      recomputeModelSummary(target);
+    }
+  }
+
+  return report;
+}
+
+function applyDisplayNames(models, display, warnings, allPlans) {
+  const map = display && typeof display.plans === "object" && display.plans ? display.plans : {};
+  const seen = new Map();
+  const shortById = new Map();
+
+  for (const plan of allPlans) {
+    const configured = Object.prototype.hasOwnProperty.call(map, plan.id) ? map[plan.id] : null;
+    const short = configured === null ? stripLegacy(plan.plan) : String(configured ?? "").trim();
+    if (!short) fail(`empty short name for plan: ${plan.id}`);
+    const previous = seen.get(short);
+    if (previous && previous !== plan.id) {
+      fail(`duplicate plan short name "${short}": ${previous} and ${plan.id}`);
+    }
+    seen.set(short, plan.id);
+    shortById.set(plan.id, short);
+    const width = displayWidth(short);
+    if (!plan.legacy && width > 16) {
+      warnings.push(`plan short name is ${width} columns wide: ${plan.id} -> ${short}`);
+    }
+  }
+
+  for (const model of models) {
+    for (const plan of model.plans) {
+      const short = shortById.get(plan.id);
+      if (!short) fail(`no display name resolved for plan: ${plan.id}`);
+      plan.short = short;
+    }
+  }
+}
+
+function recomputeModelSummary(model) {
+  const leverages = model.plans.map((plan) => plan.leverage).filter(Number.isFinite);
+  const monthly = model.plans.map((plan) => plan.monthlyCny).filter(Number.isFinite);
+  model.summary = {
+    ...model.summary,
+    planCount: model.plans.length,
+    leverageMin: leverages.length ? round(Math.min(...leverages), 4) : null,
+    leverageMax: leverages.length ? round(Math.max(...leverages), 4) : null,
+    monthlyMin: monthly.length ? round(Math.min(...monthly), 2) : null,
+    monthlyMax: monthly.length ? round(Math.max(...monthly), 2) : null,
+  };
+}
+
+function normalizeManual(manual, stale) {
+  if (!manual) return null;
+  const multiplier = manual.usage_multiplier === undefined ? null : Number(manual.usage_multiplier);
+  return {
+    kind: multiplier === null ? "leverage" : "usage_multiplier",
+    value: multiplier === null ? Number(manual.leverage) : multiplier,
+    derivation: String(manual.derivation ?? ""),
+    confidence: String(manual.confidence ?? ""),
+    note: String(manual.note ?? ""),
+    source: String(manual.source ?? ""),
+    updated: String(manual.updated ?? ""),
+    stale: Boolean(stale),
+  };
+}
+
+function validateAdjustment(item) {
+  if (!item || typeof item !== "object") fail("adjustment must be an object");
+  if (!item.plan_id || !item.model_family) fail("adjustment needs plan_id and model_family");
+  const hasMultiplier = item.usage_multiplier !== undefined;
+  const hasLeverage = item.leverage !== undefined;
+  if (hasMultiplier === hasLeverage) {
+    fail(`adjustment ${item.plan_id} needs exactly one of usage_multiplier / leverage`);
+  }
+  const value = Number(hasMultiplier ? item.usage_multiplier : item.leverage);
+  if (!Number.isFinite(value) || value <= 0) fail(`adjustment ${item.plan_id} has a non-positive value`);
+  if (!["low", "medium", "high"].includes(String(item.confidence))) {
+    fail(`adjustment ${item.plan_id} has invalid confidence`);
+  }
+  if (item.effort !== undefined && typeof item.effort !== "string") {
+    fail(`adjustment ${item.plan_id} has invalid effort`);
+  }
+}
+
+function validateAddRule(rule) {
+  if (!rule || typeof rule !== "object") fail("addPlans rule must be an object");
+  if (!rule.target_family || !rule.from_family) fail("addPlans rule needs target_family and from_family");
+  if (!Array.isArray(rule.plan_ids) || !rule.plan_ids.length) fail(`addPlans ${rule.target_family} has no plan_ids`);
+  if (new Set(rule.plan_ids).size !== rule.plan_ids.length) fail(`addPlans ${rule.target_family} repeats a plan_id`);
+  for (const planId of rule.plan_ids) {
+    if (typeof planId !== "string" || !planId) fail(`addPlans ${rule.target_family} has an invalid plan_id`);
+  }
+  if (!["low", "medium", "high"].includes(String(rule.confidence))) {
+    fail(`addPlans ${rule.target_family} has invalid confidence`);
+  }
+}
+
+function finiteNumber(value) {
+  if (value === null || value === undefined || value === "") return null;
+  const num = Number(value);
+  return Number.isFinite(num) ? num : null;
+}
+
+function scaleNumber(value, multiplier) {
+  const num = finiteNumber(value);
+  return num === null ? null : round(num * multiplier, 4);
+}
+
+function isStaleSnapshot(snapshot, meta) {
+  if (!snapshot) return false;
+  const current = String(meta?.source_page?.generated ?? "");
+  return Boolean(current) && String(snapshot) !== current;
+}
+
+function stripLegacy(name) {
+  return String(name ?? "")
+    .replace(/\s*（老档）\s*/g, "")
+    .trim();
+}
+
+function displayWidth(text) {
+  let width = 0;
+  for (const character of String(text)) {
+    width += /[\u1100-\u115f\u2e80-\ua4cf\uac00-\ud7a3\uf900-\ufaff\ufe10-\ufe19\ufe30-\ufe6f\uff00-\uff60\uffe0-\uffe6]/.test(
+      character
+    )
+      ? 2
+      : 1;
+  }
+  return width;
 }
 
 function parseTaskCell(value) {
