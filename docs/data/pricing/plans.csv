@@ -1,0 +1,152 @@
+plan_id,vendor_key,vendor,plan,plan_full,monthly_cny,price_confidence,legacy,legacy_note,leverage_rows,model_count,leverage_min,leverage_max
+qwen|百炼 Token Lite,qwen,阿里百炼,百炼 Token Lite,百炼 Token Plan 个人版 Lite,39,官方精确,0,,10,4,2.1655,5.1657
+qwen|百炼 Token Essential,qwen,阿里百炼,百炼 Token Essential,百炼 Token Plan 个人版 Essential,79,官方精确,0,,10,4,2.4053,5.7378
+qwen|百炼 Token Standard,qwen,阿里百炼,百炼 Token Standard,百炼 Token Plan 个人版 Standard,139,官方精确,0,,10,4,2.4303,5.7975
+qwen|百炼 Token Pro,qwen,阿里百炼,百炼 Token Pro,百炼 Token Plan 个人版 Pro,312,官方精确,0,,10,4,2.7068,6.4571
+tp_comate|千帆 Token Plan Pro,tp_comate,百度千帆,千帆 Token Plan Pro,千帆 Token Plan 个人版 · 积分制（Mini / Lite / Pro / Max）,200,多源一致,0,,9,4,2.0869,10.5688
+tp_scnet|SCNet Token 基础版,tp_scnet,超算互联网 SCNet,SCNet Token 基础版,Token Plan 基础版,30,官方精确,0,,10,7,1.2839,2.3574
+tp_scnet|SCNet Token 标准版,tp_scnet,超算互联网 SCNet,SCNet Token 标准版,Token Plan 标准版,130,官方精确,0,,10,7,1.1852,2.1761
+tp_scnet|SCNet Token 高级版,tp_scnet,超算互联网 SCNet,SCNet Token 高级版,Token Plan 高级版,310,官方精确,0,,10,7,1.2425,2.2814
+tp_scnet|SCNet Token 旗舰版,tp_scnet,超算互联网 SCNet,SCNet Token 旗舰版,Token Plan 旗舰版,899,官方精确,0,,10,7,1.2853,2.36
+tp_huawei_maas|华为 Token Plan Lite,tp_huawei_maas,华为云 MaaS,华为 Token Plan Lite,华为云 MaaS Token Plan 个人版 · Lite,59,官方精确,0,,5,2,0.0957,1.8736
+tp_huawei_maas|华为 Token Plan Standard,tp_huawei_maas,华为云 MaaS,华为 Token Plan Standard,华为云 MaaS Token Plan 个人版 · Standard,149,官方精确,0,,5,2,0.0986,1.9289
+tp_huawei_maas|华为 Token Plan Pro,tp_huawei_maas,华为云 MaaS,华为 Token Plan Pro,华为云 MaaS Token Plan 个人版 · Pro,399,官方精确,0,,5,2,0.1076,2.1055
+tp_huawei_maas|华为 Token Plan Max,tp_huawei_maas,华为云 MaaS,华为 Token Plan Max,华为云 MaaS Token Plan 个人版 · Max,799,官方精确,0,,5,2,0.1244,2.4349
+tp_volcengine|方舟 Agent Small,tp_volcengine,火山方舟,方舟 Agent Small,方舟 Agent Plan 个人版 Small,40,单一来源,0,,8,5,0.2824,2.4565
+tp_volcengine|方舟 Agent Medium,tp_volcengine,火山方舟,方舟 Agent Medium,方舟 Agent Plan 个人版 Medium,200,单一来源,0,,8,5,0.2824,2.4565
+tp_volcengine|方舟 Agent Large,tp_volcengine,火山方舟,方舟 Agent Large,方舟 Agent Plan 个人版 Large,500,单一来源,0,,8,5,0.2824,2.4565
+tp_volcengine|方舟 Agent Max,tp_volcengine,火山方舟,方舟 Agent Max,方舟 Agent Plan 个人版 Max,1000,单一来源,0,,8,5,0.2824,2.4565
+stepfun|Step Plan Mini（老档）,stepfun,阶跃星辰,Step Plan Mini（老档）,Step Plan Flash Mini（Token Plan / Credit 月池）,49,官方精确,1,2026-11-20 起停止新购，老订阅可按原价原额度续费（到期 15 天内可重新购买原套餐）,2,1,3.8937,7.7873
+stepfun|Step Plan Plus,stepfun,阶跃星辰,Step Plan Plus,Step Plan Flash Plus（Token Plan / Credit 月池）,99,官方精确,0,,2,1,7.7087,15.4174
+stepfun|Step Plan Pro,stepfun,阶跃星辰,Step Plan Pro,Step Plan Flash Pro（Token Plan / Credit 月池）,199,官方精确,0,,2,1,19.1748,38.3496
+stepfun|Step Plan Max,stepfun,阶跃星辰,Step Plan Max,"Step Plan Max（11-20 起，20,000M Credit）",399,官方精确,0,,2,1,23.9087,47.8174
+stepfun|Step Plan Max 旧版（老档）,stepfun,阶跃星辰,Step Plan Max 旧版（老档）,Step Plan Flash Max（Token Plan / Credit 月池）,699,官方精确,1,"2026-11-20 起 Max 改为 20,000M / ¥399；旧 Max（40,000M / ¥699）老订阅可按原价续费（到期 15 天内可重新购买）",2,1,27.2944,54.5902
+tp_jdcloud|京东 TokenPlan Lite,tp_jdcloud,京东云,京东 TokenPlan Lite,京东云 JoyBuilder TokenPlan 个人版 · Lite,69,官方精确,0,,1,1,0.3241,0.3241
+tp_jdcloud|京东 TokenPlan Standard,tp_jdcloud,京东云,京东 TokenPlan Standard,京东云 JoyBuilder TokenPlan 个人版 · Standard,199,官方精确,0,,1,1,0.3241,0.3241
+tp_jdcloud|京东 TokenPlan Pro,tp_jdcloud,京东云,京东 TokenPlan Pro,京东云 JoyBuilder TokenPlan 个人版 · Pro,599,官方精确,0,,1,1,0.3241,0.3241
+tp_jdcloud|京东 TokenPlan Max,tp_jdcloud,京东云,京东 TokenPlan Max,京东云 JoyBuilder TokenPlan 个人版 · Max,999,官方精确,0,,1,1,0.3241,0.3241
+tp_qiniu_aiping|七牛 Enterprise S,tp_qiniu_aiping,七牛云,七牛 Enterprise S,七牛 AI 大模型企业订阅 Enterprise S,2999,官方精确,0,,14,6,1.2853,4.3639
+tp_qiniu_aiping|七牛 Enterprise M,tp_qiniu_aiping,七牛云,七牛 Enterprise M,七牛 AI 大模型企业订阅 Enterprise M,4999,官方精确,0,,14,6,1.4989,5.0892
+tp_qiniu_aiping|七牛 Enterprise B,tp_qiniu_aiping,七牛云,七牛 Enterprise B,七牛 AI 大模型企业订阅 Enterprise B（portal tier id 为 Enterprise-l）,9999,官方精确,0,,14,6,1.8014,6.1162
+hunyuan|混元 Hy Lite,hunyuan,腾讯,混元 Hy Lite,Hy Token Plan Lite（混元专属，个人版）,28,官方精确,0,,2,2,0.9356,0.9601
+hunyuan|腾讯通用 Lite,hunyuan,腾讯,腾讯通用 Lite,通用 Token Plan Lite（多厂商聚合）,39,官方精确,0,,18,12,0.9006,1.0927
+hunyuan|混元 Hy Standard,hunyuan,腾讯,混元 Hy Standard,Hy Token Plan Standard（混元专属，个人版）,78,官方精确,0,,2,2,0.9356,0.9601
+hunyuan|腾讯通用 Standard,hunyuan,腾讯,腾讯通用 Standard,通用 Token Plan Standard,99,官方精确,0,,18,12,0.9006,1.0927
+hunyuan|混元 Hy Pro,hunyuan,腾讯,混元 Hy Pro,Hy Token Plan Pro（混元专属，个人版）,238,官方精确,0,,2,2,0.9356,0.9601
+hunyuan|腾讯通用 Pro,hunyuan,腾讯,腾讯通用 Pro,通用 Token Plan Pro,299,官方精确,0,,18,12,0.9006,1.0927
+hunyuan|混元 Hy Max,hunyuan,腾讯,混元 Hy Max,Hy Token Plan Max（混元专属，个人版）,468,官方精确,0,,2,2,0.9356,0.9601
+hunyuan|腾讯通用 Max,hunyuan,腾讯,腾讯通用 Max,通用 Token Plan Max,599,官方精确,0,,18,12,0.9006,1.0927
+mimo|MiMo Lite,mimo,小米,MiMo Lite,Token Plan 个人版 Lite,39,官方精确,0,,2,2,1.0589,1.0955
+mimo|MiMo Standard,mimo,小米,MiMo Standard,Token Plan 个人版 Standard（团队版同价同额度，按席位）,99,官方精确,0,,2,2,1.1192,1.1579
+mimo|MiMo Pro,mimo,小米,MiMo Pro,Token Plan 个人版 Pro（团队版同价同额度，按席位）,329,官方精确,0,,2,2,1.1634,1.2036
+mimo|MiMo Max,mimo,小米,MiMo Max,Token Plan 个人版 Max（团队版同价同额度，按席位）,659,官方精确,0,,2,2,1.2534,1.2967
+zhipu|GLM Coding Lite,zhipu,智谱,GLM Coding Lite,GLM Coding Plan Lite,118,官方精确,0,,2,2,2.4289,10.6873
+zhipu|z.ai GLM Coding Lite,zhipu,智谱,z.ai GLM Coding Lite,GLM Coding Plan Lite（z.ai 国际站，美元，ZCode 内可直接购买/使用；非 ZCode 独立 plan，仅供与国内档对比）,120.88,官方精确,0,,2,2,2.371,10.4327
+zhipu|z.ai GLM Coding Pro,zhipu,智谱,z.ai GLM Coding Pro,GLM Coding Plan Pro（z.ai 国际站，美元；非 ZCode 独立 plan，对比用）,537.23,官方精确,0,,2,2,3.201,14.0845
+zhipu|GLM Coding Pro,zhipu,智谱,GLM Coding Pro,GLM Coding Plan Pro,538,官方精确,0,,2,2,3.1964,14.0643
+zhipu|GLM Coding Max,zhipu,智谱,GLM Coding Max,GLM Coding Plan Max,1078,官方精确,0,,2,2,3.7222,16.378
+zhipu|z.ai GLM Coding Max,zhipu,智谱,z.ai GLM Coding Max,GLM Coding Plan Max（z.ai 国际站，美元；非 ZCode 独立 plan，对比用）,1128.19,官方精确,0,,2,2,3.5566,15.6493
+anthropic|Claude Pro,anthropic,Anthropic,Claude Pro,Claude Pro,134.31,中等分歧,0,,15,3,49.1751,71.9901
+anthropic|Claude Team 标准席,anthropic,Anthropic,Claude Team 标准席,Claude Team – Standard seat,167.89,推导值,0,,15,3,40.1391,58.4025
+anthropic|Claude Max,anthropic,Anthropic,Claude Max,Claude Max 5x,671.54,分歧大,0,,20,4,13.8526,72.9992
+anthropic|Claude Team 高级席,anthropic,Anthropic,Claude Team 高级席,Claude Team – Premium seat,839.43,单一来源,0,,20,4,8.7685,45.4412
+anthropic|Claude Ultra,anthropic,Anthropic,Claude Ultra,Claude Max 20x,1343.08,分歧大,0,,20,4,13.8526,72.9992
+tp_charm_hyper|Hyper Shred Diet,tp_charm_hyper,Charm Hyper,Hyper Shred Diet,Shred Diet（Hyper 个人订阅，月付）,67.15,官方精确,0,,15,11,1.5924,3.9002
+tp_charm_hyper|Hyper Shred Classic,tp_charm_hyper,Charm Hyper,Hyper Shred Classic,Shred Classic（Hyper 个人订阅，月付）,134.31,官方精确,0,,15,11,1.1058,2.7085
+tp_charm_hyper|Hyper Shred Energy,tp_charm_hyper,Charm Hyper,Hyper Shred Energy,Shred Energy（Hyper 个人订阅，月付）,335.77,官方精确,0,,15,11,0.7077,1.7334
+tp_charm_hyper|Hyper Shred Nitro,tp_charm_hyper,Charm Hyper,Hyper Shred Nitro,Shred Nitro（Hyper 个人订阅，月付）,671.54,官方精确,0,,15,11,0.6104,1.495
+tp_charm_hyper|Hyper Shred Animal,tp_charm_hyper,Charm Hyper,Hyper Shred Animal,Shred Animal（Hyper 个人订阅，月付）,1343.08,官方精确,0,,15,11,0.5308,1.3
+tp_cline_roo_continue|ClinePass,tp_cline_roo_continue,Cline,ClinePass,ClinePass（Cline 个人订阅，仅开源权重/国产模型）,67.09,单一来源,0,,11,8,3.6624,5.0049
+tp_codebuddy_workbuddy|CodeBuddy/WorkBuddy 标准版,tp_codebuddy_workbuddy,CodeBuddy/WorkBuddy,CodeBuddy/WorkBuddy 标准版,CodeBuddy/WorkBuddy 个人标准版,99,单一来源,0,,4,4,1.6061,4.3697
+tp_codebuddy_workbuddy|CodeBuddy/WorkBuddy 高级版,tp_codebuddy_workbuddy,CodeBuddy/WorkBuddy,CodeBuddy/WorkBuddy 高级版,CodeBuddy/WorkBuddy 个人高级版,199,单一来源,0,,4,4,1.7977,4.8912
+tp_codebuddy_workbuddy|CodeBuddy/WorkBuddy 旗舰版,tp_codebuddy_workbuddy,CodeBuddy/WorkBuddy,CodeBuddy/WorkBuddy 旗舰版,CodeBuddy/WorkBuddy 个人旗舰版,999,单一来源,0,,4,4,1.9895,5.4129
+tp_command_code|Command Code GOAT,tp_command_code,Command Code,Command Code GOAT,GOAT,67.15,多源一致,0,,54,29,1.0001,10.0008
+tp_command_code|Command Code Pro,tp_command_code,Command Code,Command Code Pro,Pro,134.31,单一来源,0,,72,33,0.762,5.5
+tp_command_code|Command Code Max 10×,tp_command_code,Command Code,Command Code Max 10×,Max 10×,671.54,单一来源,0,,83,32,0.762,3
+tp_command_code|Command Code Max 20×,tp_command_code,Command Code,Command Code Max 20×,Max 20×,1343.08,单一来源,0,,83,32,0.762,3
+tp_cursor|Cursor Pro（老档）,tp_cursor,Cursor,Cursor Pro（老档）,Pro（个人）,134.31,多源一致,1,2026-10-12 起新用户只能买 The X Subscription，老订阅者可按原价原额度续费、可在老档间升降级（官方称迁移前会提前通知，切到新档后不可撤回）,50,14,2.2498,22.4997
+tp_cursor|Cursor Teams 标准席（老档）,tp_cursor,Cursor,Cursor Teams 标准席（老档）,Teams Standard 席位,268.62,单一来源,1,2026-10-12 起新团队只能买 The X Subscription 席位（Premium $30 / Super $100 / Ultra $200 每席），老团队按原价原额度续用，可继续加 Standard/Premium 席、改席位类型（官方称迁移前会提前通知，切到新档后不可撤回）,48,12,0.4295,5.2499
+tp_cursor|Cursor Pro+（老档）,tp_cursor,Cursor,Cursor Pro+（老档）,Pro+（Pro Plus，个人）,402.92,多源一致,1,2026-10-12 起新用户只能买 The X Subscription，老订阅者可按原价原额度续费、可在老档间升降级（官方称迁移前会提前通知，切到新档后不可撤回）,50,14,2.1666,20.0002
+tp_cursor|Cursor Teams 高级席（老档）,tp_cursor,Cursor,Cursor Teams 高级席（老档）,Teams Premium 席位,805.85,单一来源,1,2026-10-12 起新团队只能买 The X Subscription 席位（Premium $30 / Super $100 / Ultra $200 每席），老团队按原价原额度续用，可继续加 Standard/Premium 席、改席位类型（官方称迁移前会提前通知，切到新档后不可撤回）,20,5,0.7416,8.75
+tp_cursor|Cursor Ultra（老档）,tp_cursor,Cursor,Cursor Ultra（老档）,Ultra（个人）,1343.08,分歧大,1,2026-10-12 起新用户只能买 The X Subscription，老订阅者可按原价原额度续费、可在老档间升降级（官方称迁移前会提前通知，切到新档后不可撤回）,50,14,0.625,15
+tp_windsurf_devin|Devin Pro,tp_windsurf_devin,Devin,Devin Pro,Devin Pro（原 Windsurf Pro，个人）,134.31,多源一致,0,,58,16,3.598,4.8482
+tp_windsurf_devin|Devin Teams 席位,tp_windsurf_devin,Devin,Devin Teams 席位,Devin Teams（full seat）,268.62,多源一致,0,,58,16,1.799,2.4241
+tp_copilot|Copilot Pro,tp_copilot,GitHub Copilot,Copilot Pro,Copilot Pro（月付，usage-based）,67.15,官方精确,0,,30,7,1.5,1.5022
+tp_copilot|Copilot Business,tp_copilot,GitHub Copilot,Copilot Business,Copilot Business（每席月付）,127.59,官方精确,0,,59,14,1,1.0015
+tp_copilot|Copilot Enterprise,tp_copilot,GitHub Copilot,Copilot Enterprise,Copilot Enterprise（每席月付）,261.9,官方精确,0,,59,14,1,1.0015
+tp_copilot|Copilot Pro+,tp_copilot,GitHub Copilot,Copilot Pro+,Copilot Pro+（月付，usage-based）,261.9,官方精确,0,,59,14,1.7948,1.7973
+tp_copilot|Copilot Max,tp_copilot,GitHub Copilot,Copilot Max,Copilot Max（月付，usage-based）,671.54,官方精确,0,,59,14,1.9999,2.0023
+gemini|Google AI Pro,gemini,Google,Google AI Pro,Google AI Pro,134.24,中等分歧,0,,11,3,21.6765,21.678
+gemini|Google AI Ultra 5x,gemini,Google,Google AI Ultra 5x,"Google AI Ultra (5x, $99.99)",671.47,中等分歧,0,,11,3,21.6688,21.6692
+gemini|Google AI Ultra 20x,gemini,Google,Google AI Ultra 20x,"Google AI Ultra (20x, $199.99)",1343.01,中等分歧,0,,11,3,34.6678,34.6691
+tp_jetbrains|JetBrains AI Pro,tp_jetbrains,JetBrains AI,JetBrains AI Pro,AI Pro（个人）,67.15,官方精确,0,,44,10,0.9226,1.0015
+tp_jetbrains|JetBrains AI Ultimate,tp_jetbrains,JetBrains AI,JetBrains AI Ultimate,AI Ultimate（个人）,201.46,官方精确,0,,44,10,1.0764,1.1685
+tp_kilo|Kilo Pass Starter,tp_kilo,Kilo Code,Kilo Pass Starter,Kilo Pass Starter（月付）,133.97,官方精确,0,,85,35,0.8198,2.9998
+tp_kilo|Kilo Pass Pro,tp_kilo,Kilo Code,Kilo Pass Pro,Kilo Pass Pro（月付）,345.51,官方精确,0,,85,35,0.8198,2.9997
+tp_kilo|Kilo Pass Expert,tp_kilo,Kilo Code,Kilo Pass Expert,Kilo Pass Expert（月付）,1403.18,官方精确,0,,85,35,0.8198,2.9998
+kimi|Kimi Moderato（老档）,kimi,Kimi,Kimi Moderato（老档）,Kimi 老会员 Moderato（老档，仅续费）,99,单一来源,1,2026-09-24 起停售，老会员可按原规则续费,2,2,3.5503,7.0346
+kimi|Kimi Plus,kimi,Kimi,Kimi Plus,Kimi 会员 Plus（含 Kimi Code）,99,中等分歧,0,,2,2,3.6939,7.3193
+kimi|Kimi Allegretto（老档）,kimi,Kimi,Kimi Allegretto（老档）,Kimi 老会员 Allegretto（老档，仅续费）,199,多源一致,1,2026-09-24 起停售，老会员可按原规则续费,2,2,8.8413,17.5185
+kimi|Kimi Pro,kimi,Kimi,Kimi Pro,Kimi 会员 Pro（含 Kimi Code）,199,中等分歧,0,,2,2,4.2369,8.3951
+kimi|Kimi Allegro（老档）,kimi,Kimi,Kimi Allegro（老档）,Kimi 老会员 Allegro（老档，仅续费）,699,中等分歧,1,2026-09-24 起停售，老会员可按原规则续费,2,2,7.5512,14.9621
+kimi|Kimi Max,kimi,Kimi,Kimi Max,Kimi 会员 Max（含 Kimi Code）,699,分歧大,0,,2,2,4.3598,8.6387
+kimi|Kimi Ultra,kimi,Kimi,Kimi Ultra,Kimi 会员 Ultra（含 Kimi Code）,1399,推导值,0,,2,2,4.3567,8.6325
+muse|Muse Code Everyday,muse,Meta,Muse Code Everyday,Muse Code Everyday Usage,33.58,分歧大,0,,5,3,2.3725,4.0628
+muse|Muse Code High,muse,Meta,Muse Code High,Muse Code High Usage,100.73,分歧大,0,,5,3,6.3277,10.8362
+muse|Muse Agent Power,muse,Meta,Muse Agent Power,Muse (personal agent) Power,134.31,官方精确,0,,1,1,21.9915,21.9915
+muse|Muse Code Power,muse,Meta,Muse Code Power,Muse Code Power Usage,335.77,中等分歧,0,,5,3,6.8799,11.7814
+muse|Muse Agent Maximum,muse,Meta,Muse Agent Maximum,Muse (personal agent) Maximum,671.54,官方精确,0,,1,1,26.3902,26.3902
+muse|Muse Code Maximum,muse,Meta,Muse Code Maximum,Muse Code Maximum Usage,1343.08,推导值,0,,5,3,4.7453,8.1263
+minimax|MiniMax M Plan Go,minimax,MiniMax,MiniMax M Plan Go,Token Plan Plus,49,分歧大,0,,2,2,8.8067,9.5535
+minimax|MiniMax M Plan Explore,minimax,MiniMax,MiniMax M Plan Explore,Token Plan Max,119,分歧大,0,,2,2,10.8791,11.8015
+minimax|MiniMax M Plan Build,minimax,MiniMax,MiniMax M Plan Build,Token Plan Ultra,469,分歧大,0,,2,2,10.8881,11.8112
+minimax|MiniMax M Plan Scale,minimax,MiniMax,MiniMax M Plan Scale,M Plan Scale,1299,分歧大,0,,2,2,10.9628,11.8923
+mistral|Mistral Vibe Pro,mistral,Mistral,Mistral Vibe Pro,Mistral Pro（Vibe 个人订阅，月付）,100.66,官方精确,0,,8,4,1.6084,2.7479
+tp_nanogpt|NanoGPT Pro,tp_nanogpt,NanoGPT,NanoGPT Pro,NanoGPT 订阅（Pro）,80.58,多源一致,0,,18,12,0.1563,7.1286
+tp_ollama_cloud|Ollama Pro,tp_ollama_cloud,Ollama Cloud,Ollama Pro,Pro（新版，2026-08-31 起）,134.31,官方精确,0,,21,14,2.9203,3
+tp_ollama_cloud|Ollama Max,tp_ollama_cloud,Ollama Cloud,Ollama Max,Max（新版，2026-08-31 起）,671.54,官方精确,0,,21,14,2.9203,3.0001
+tp_ollama_cloud|Ollama Team,tp_ollama_cloud,Ollama Cloud,Ollama Team,Team（新版，早期访问价）,3357.7,官方精确,0,,21,14,1.9469,2
+openai|ChatGPT Plus,openai,OpenAI,ChatGPT Plus,ChatGPT Plus,134.31,分歧大,0,,22,4,9.1951,14.2335
+openai|ChatGPT Business 标准席,openai,OpenAI,ChatGPT Business 标准席,ChatGPT Business（Standard 席位）,167.89,多源一致,0,,22,4,8.1559,12.1877
+openai|ChatGPT Pro 100,openai,OpenAI,ChatGPT Pro 100,ChatGPT Pro 5x,671.54,中等分歧,0,,22,4,20.7257,31.5405
+openai|ChatGPT Business 高级席,openai,OpenAI,ChatGPT Business 高级席,ChatGPT Business（Premium 席位）,839.43,单一来源,0,,22,4,16.5805,25.2291
+openai|ChatGPT Pro 200,openai,OpenAI,ChatGPT Pro 200,ChatGPT Pro 20x,1343.08,中等分歧,0,,22,4,19.0339,28.9137
+openai|ChatGPT Pro 500,openai,OpenAI,ChatGPT Pro 500,ChatGPT Pro 25x（$500）,3357.7,推导值,0,,22,4,19.0339,28.9137
+tp_opencode|OpenCode Go,tp_opencode,OpenCode,OpenCode Go,OpenCode Go,67.15,多源一致,0,,38,20,1.3302,10.0007
+tp_opencode|OpenCode Go Teams 席位,tp_opencode,OpenCode,OpenCode Go Teams 席位,OpenCode Go Teams（$20/成员/月）,134.31,单一来源,0,,37,19,0.8867,5.2501
+tp_opencode|OpenCode Go Plus,tp_opencode,OpenCode,OpenCode Go Plus,OpenCode Go Plus,268.62,单一来源,0,,37,19,1.3301,5.9999
+tp_poe_clients|Poe Basic,tp_poe_clients,Poe,Poe Basic,Poe 10K points/day（Basic）,33.51,官方精确,0,,71,22,0.0874,2.208
+tp_poe_clients|Poe Plus,tp_poe_clients,Poe,Poe Plus,Poe 660K points/month（Plus，旧称 Premium）,134.24,官方精确,0,,71,22,0.0473,1.1966
+tp_poe_clients|Poe Pro,tp_poe_clients,Poe,Poe Pro,Poe 1.65M points/month（Pro）,335.7,官方精确,0,,71,22,0.0473,1.1963
+tp_poe_clients|Poe Advanced,tp_poe_clients,Poe,Poe Advanced,Poe 3.3M points/month（Advanced）,671.47,官方精确,0,,71,22,0.0473,1.1962
+tp_poe_clients|Poe Max,tp_poe_clients,Poe,Poe Max,Poe 8.25M points/month（Max）,1678.78,官方精确,0,,71,22,0.0473,1.1961
+tp_ppio|PPIO 企业 Basic,tp_ppio,PPIO,PPIO 企业 Basic,PPIO 企业 Token Plan · Enterprise Basic（Lite 档）,1598,官方精确,0,,10,7,1.0251,2.6242
+tp_ppio|PPIO 企业 Pro,tp_ppio,PPIO,PPIO 企业 Pro,PPIO 企业 Token Plan · Enterprise Pro,4798,官方精确,0,,10,7,1.0243,2.622
+tp_ppio|PPIO 企业 Max,tp_ppio,PPIO,PPIO 企业 Max,PPIO 企业 Token Plan · Enterprise Max,13998,官方精确,0,,10,7,1.024,2.6213
+tp_qoder|Qoder Pro,tp_qoder,Qoder,Qoder Pro,Qoder 国际版 Pro,134.31,官方精确,0,,14,7,0.9999,2.5
+tp_qoder|Qoder Pro+,tp_qoder,Qoder,Qoder Pro+,Qoder 国际版 Pro+,402.92,官方精确,0,,14,7,1,2.5
+tp_qoder|Qoder Ultra,tp_qoder,Qoder,Qoder Ultra,Qoder 国际版 Ultra,1343.08,官方精确,0,,14,7,1,2.5
+tp_synthetic|Synthetic Go,tp_synthetic,Synthetic,Synthetic Go,Synthetic Go（$9/月）,60.44,多源一致,0,,11,5,1.5444,3.3954
+tp_synthetic|Synthetic Pack（老档）,tp_synthetic,Synthetic,Synthetic Pack（老档）,Synthetic Subscription Pack（1 pack，旧版）,201.46,官方精确,1,2026-10-12~10-19 起停止新购（新用户只能买 Go/Standard/Big），现有 pack 用户暂按原规则（$24/周、按刊例价扣）续用；官方提示将逐步迁移（可提前 opt-in），站点已内置「按排期自动切到新档」提示、切换后不能回 pack，统一迁移日期未公布，长期能否原价续费未确认,9,4,1.2011,3.9008
+tp_synthetic|Synthetic Standard,tp_synthetic,Synthetic,Synthetic Standard,Synthetic Standard（$30/月）,201.46,多源一致,0,,11,5,1.5444,3.3955
+tp_synthetic|Synthetic Big,tp_synthetic,Synthetic,Synthetic Big,Synthetic Big（$90/月）,604.39,多源一致,0,,11,5,1.5444,3.3955
+tp_synthetic|Synthetic Bigger,tp_synthetic,Synthetic,Synthetic Bigger,Synthetic Bigger（$300/月）,2014.62,官方精确,0,,11,5,1.5444,3.3955
+tp_trae|Trae 国内版 Lite,tp_trae,Trae,Trae 国内版 Lite,国内版 会员 Lite,49,多源一致,0,,12,11,1.1487,1.4703
+tp_trae|Trae 国际版 Pro $10 保价（老档）,tp_trae,Trae,Trae 国际版 Pro $10 保价（老档）,国际版老用户保价 Pro / Pro+ / Ultra（$10 / $30 / $100 连续包月，升级为新套餐后）,67.15,官方精确,1,2026-09-17 起新用户买不到；未中断连续包月的老用户升级新套餐后可一直按原月价（$10/$30/$100）续费，额度为新套餐的 $20/$60/$200（11-07 核：https://docs.trae.ai/ide/new-plans-and-billing 的 Price protection 条款仍在）,28,7,1.0001,2.0035
+tp_trae|Trae 国内版 Pro,tp_trae,Trae,Trae 国内版 Pro,国内版 会员 Pro（积分制，2026-07-31 起）,99,多源一致,0,,12,11,1.0234,1.3099
+tp_trae|Trae 国际版 Pro,tp_trae,Trae,Trae 国际版 Pro,国际版 Pro（新套餐，2026-09 起）,134.31,官方精确,0,,28,7,0.5,1.0015
+tp_trae|Trae 国内版 Pro+,tp_trae,Trae,Trae 国内版 Pro+,国内版 会员 Pro+,239,多源一致,0,,12,11,1.1776,1.5072
+tp_trae|Trae 国际版 Pro+,tp_trae,Trae,Trae 国际版 Pro+,国际版 Pro+（新套餐）,402.92,官方精确,0,,28,7,0.5,1.0015
+tp_trae|Trae 国内版 Ultra,tp_trae,Trae,Trae 国内版 Ultra,国内版 会员 Ultra,699,多源一致,0,,12,11,1.3045,1.6697
+tp_trae|Trae 国际版 Ultra,tp_trae,Trae,Trae 国际版 Ultra,国际版 Ultra（新套餐）,1343.08,官方精确,0,,28,7,0.5,1.0015
+tp_vercel_tokenpass|Vercel Token Pass,tp_vercel_tokenpass,Vercel,Vercel Token Pass,Vercel Token Pass（AI Gateway 团队订阅，Early Access）,201.46,官方精确,0,,8,5,5,10.0004
+tp_warp|Warp Build,tp_warp,Warp,Warp Build,Build（个人/小团队，≤10 座）,134.31,官方精确,0,,67,19,0.6667,1.0015
+tp_warp|Warp Business 席位,tp_warp,Warp,Warp Business 席位,Business（团队，≤25 座）,335.77,官方精确,0,,67,19,0.2667,0.4006
+tp_warp|Warp Max,tp_warp,Warp,Warp Max,Max,1343.08,官方精确,0,,67,19,0.6667,1.0015
+grok|X Subscription Plus,grok,xAI,X Subscription Plus,X Subscription Plus,53.72,推导值,0,,1,1,31.9393,31.9393
+grok|SuperGrok（老档）,grok,xAI,SuperGrok（老档）,SuperGrok,201.46,中等分歧,1,2026-10-12 起新用户只能买 The X Subscription，老订阅者可原价续费,3,1,15.8168,15.8168
+grok|X Subscription Premium,grok,xAI,X Subscription Premium,X Subscription Premium,201.46,中等分歧,0,,3,1,34.067,34.0673
+grok|X Premium+（老档）,grok,xAI,X Premium+（老档）,X Premium+,268.62,单一来源,1,2026-10-12 起新用户只能买 The X Subscription，老订阅者可原价续费,3,1,23.1407,23.1407
+grok|X Subscription Super,grok,xAI,X Subscription Super,X Subscription Super,671.54,单一来源,0,,3,1,45.9897,45.99
+grok|X Subscription Ultra,grok,xAI,X Subscription Ultra,X Subscription Ultra,1343.08,分歧大,0,,3,1,56.2496,56.2503
+grok|SuperGrok Heavy（老档）,grok,xAI,SuperGrok Heavy（老档）,SuperGrok Heavy,2014.62,分歧大,1,2026-10-12 起新用户只能买 The X Subscription，老订阅者可原价续费,3,1,8.6602,8.6603
