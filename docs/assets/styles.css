@@ -4233,6 +4233,37 @@ main {
   font-size: 8px;
 }
 
+.plan-drawer-tag--manual {
+  color: var(--color-accent);
+  border-color: var(--color-accent);
+  background: var(--color-accent-soft);
+}
+
+.plan-drawer-tag--borrowed {
+  color: var(--color-accent);
+  border-style: dashed;
+}
+
+.plan-drawer-tag--stale {
+  color: var(--color-chart-think-border);
+  border-color: var(--color-chart-think-border);
+  border-style: dotted;
+}
+
+.plan-drawer-leverage-source {
+  display: block;
+  color: var(--color-muted);
+  font-size: 9px;
+  line-height: 1.2;
+  white-space: nowrap;
+}
+
+.codev3-plan-name--manual,
+.codev3-plan-name--borrowed {
+  text-decoration: underline dotted;
+  text-underline-offset: 2px;
+}
+
 .plan-drawer-empty {
   padding: 20px 0;
   color: var(--color-muted);

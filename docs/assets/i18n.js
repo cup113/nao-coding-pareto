@@ -1013,6 +1013,38 @@ const TRANSLATIONS = {
     "zh-CN": "推导值",
     "en-US": "Derived",
   },
+  "plan.tag.manual": {
+    "zh-CN": "人工",
+    "en-US": "Manual",
+  },
+  "plan.tag.borrowed": {
+    "zh-CN": "借用",
+    "en-US": "Borrowed",
+  },
+  "plan.tag.stale": {
+    "zh-CN": "待复核",
+    "en-US": "Review",
+  },
+  "plan.manual.level.low": {
+    "zh-CN": "低",
+    "en-US": "Low",
+  },
+  "plan.manual.level.medium": {
+    "zh-CN": "中",
+    "en-US": "Medium",
+  },
+  "plan.manual.level.high": {
+    "zh-CN": "高",
+    "en-US": "High",
+  },
+  "plan.drawer.source": {
+    "zh-CN": "来源",
+    "en-US": "Source",
+  },
+  "plan.drawer.from": {
+    "zh-CN": "借自",
+    "en-US": "From",
+  },
   "plan.drawer.offPeak": {
     "zh-CN": "闲时 {{leverage}}×",
     "en-US": "Off-peak {{leverage}}×",

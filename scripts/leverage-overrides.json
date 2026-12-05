@@ -1,0 +1,87 @@
+{
+  "schemaVersion": 1,
+  "adjust": [
+    {
+      "plan_id": "minimax|MiniMax M Plan Go",
+      "model_family": "MiniMax-M4",
+      "leverage": 2.653061224489796,
+      "derivation": "130 / 49",
+      "confidence": "low",
+      "note": "非官方覆盖：M Plan Go 的 M4 用量按 130 计；M3.1 不变，待官方确认。",
+      "source": "非官方反馈",
+      "updated": "2026-12-05",
+      "source_snapshot": "2026-12-04"
+    },
+    {
+      "plan_id": "minimax|MiniMax M Plan Explore",
+      "model_family": "MiniMax-M4",
+      "leverage": 3.19327731092437,
+      "derivation": "380 / 119",
+      "confidence": "low",
+      "note": "非官方覆盖：M Plan Explore 的 M4 用量按 380 计；M3.1 不变，待官方确认。",
+      "source": "非官方反馈",
+      "updated": "2026-12-05",
+      "source_snapshot": "2026-12-04"
+    },
+    {
+      "plan_id": "minimax|MiniMax M Plan Build",
+      "model_family": "MiniMax-M4",
+      "leverage": 3.3049040511727078,
+      "derivation": "1550 / 469",
+      "confidence": "low",
+      "note": "非官方覆盖：M Plan Build 的 M4 用量按 1550 计；469 与 1299 倒挂是事实，不是手误；M3.1 不变，待官方确认。",
+      "source": "非官方反馈",
+      "updated": "2026-12-05",
+      "source_snapshot": "2026-12-04"
+    },
+    {
+      "plan_id": "minimax|MiniMax M Plan Scale",
+      "model_family": "MiniMax-M4",
+      "leverage": 3.233256351039261,
+      "derivation": "4200 / 1299",
+      "confidence": "low",
+      "note": "非官方覆盖：M Plan Scale 的 M4 用量按 4200 计；与 469 倒挂是事实；M3.1 不变，待官方确认。",
+      "source": "非官方反馈",
+      "updated": "2026-12-05",
+      "source_snapshot": "2026-12-04"
+    }
+  ],
+  "addPlans": [
+    {
+      "target_family": "GPT-6 Astra",
+      "from_family": "GPT-6.2 Astra",
+      "effort": "max",
+      "plan_ids": [
+        "openai|ChatGPT Plus",
+        "openai|ChatGPT Business 标准席",
+        "openai|ChatGPT Business 高级席",
+        "openai|ChatGPT Pro 100",
+        "openai|ChatGPT Pro 200",
+        "openai|ChatGPT Pro 500"
+      ],
+      "confidence": "low",
+      "note": "同变体后继；直接复制，不做价格缩放。",
+      "source": "model-plan-chart 同套餐借用",
+      "updated": "2026-12-05",
+      "source_snapshot": "2026-12-04"
+    },
+    {
+      "target_family": "GPT-6.1 Sol",
+      "from_family": "GPT-6.2 Sol",
+      "effort": "max",
+      "plan_ids": [
+        "openai|ChatGPT Plus",
+        "openai|ChatGPT Business 标准席",
+        "openai|ChatGPT Business 高级席",
+        "openai|ChatGPT Pro 100",
+        "openai|ChatGPT Pro 200",
+        "openai|ChatGPT Pro 500"
+      ],
+      "confidence": "low",
+      "note": "同变体后继；直接复制，不做价格缩放。",
+      "source": "model-plan-chart 同套餐借用",
+      "updated": "2026-12-05",
+      "source_snapshot": "2026-12-04"
+    }
+  ]
+}

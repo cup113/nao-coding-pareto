@@ -25,6 +25,25 @@
 - 已停售套餐（`legacy = 1`）默认不参与计算；页面中置灰展示。
 - 来源页对部分国内套餐区分忙时/闲时，杠杆表保留 `time_of_day` 列；页面按忙时（或全天同价）计算。
 
+## 人工修正与借用
+
+`scripts/leverage-overrides.json` 是唯一的数值修正层，构建时读取，不写回 CSV。
+
+- `adjust[]`：修正已有 plan × model 的杠杆。`leverage` 是**替换值**，直接覆盖源杠杆；`usage_multiplier` 是乘数，`effective = sourceLeverage × usage_multiplier`。记录带 `confidence`（low / medium / high）、`source`、`updated`、`source_snapshot`。
+- 目前四条非官方修正（均为 `MiniMax-M4`；M3.1 没有记录，保持原值）：
+  - `M Plan Go`（¥49）：`130 / 49 ≈ 2.65×`
+  - `M Plan Explore`（¥119）：`380 / 119 ≈ 3.19×`
+  - `M Plan Build`（¥469）：`1550 / 469 ≈ 3.30×`
+  - `M Plan Scale`（¥1299）：`4200 / 1299 ≈ 3.23×`
+- 469 与 1299 的杠杆倒挂（3.30× > 3.23×）是实际数据，不是手误；不要按价格顺序“修正”。
+- `addPlans[]`：目标模型在上游没有某个套餐时，克隆 donor 的同套餐。`target_family`、`from_family`、`plan_ids` 都显式列出，不用通配。
+- 目前两条借用：GPT-6 Astra ← GPT-6.2 Astra、GPT-6.1 Sol ← GPT-6.2 Sol，各补 6 个 OpenAI 在售套餐；借用值直接复制，不做价格缩放，`confidence = 推导值`，另带 `borrowConfidence` 和 `borrowedFrom`。
+- 命中 0 行、同一行命中多条、donor 缺失、短名重复都会让构建失败；源表日期变化时旧记录标 `待复核`，`--strict-stale` 直接失败。
+
+## 显示短名
+
+`scripts/plan-display.json` 按 `plan_id` 存表格短名，只影响显示，不影响任何数值。构建校验全局唯一；冲突（例如 `GLM Coding Lite` / `z.ai GLM Coding Lite` → `GLM Lite` / `z.ai Lite`）必须显式拆开。没有短名的套餐回退全名；抽屉和导出保留全名，表格和移动卡片使用短名。
+
 ## 重新生成
 
 ```sh
@@ -36,7 +55,7 @@ node scripts/build_plan_pricing.mjs
 
 `extract_leverage.mjs` 从 `cost/model-plan-chart.pages.dev.html` 中按大括号匹配取出 `const DATA`，在隔离的 `vm` 上下文求值，然后写出 CSV。页面更新后重跑即可；脚本会校验点数量、套餐引用和杠杆异常，并打印摘要。
 
-`build_plan_pricing.mjs` 用 `docs/data/code_v3/` 下最新的月榜 CSV，把模型行与杠杆表按模型名归一化后合并；无法匹配的模型会保留等级但标记为 `unmatched`，不会猜测映射。
+`build_plan_pricing.mjs` 用 `docs/data/code_v3/` 下最新的月榜 CSV，把模型行与杠杆表按模型名归一化后合并，再应用 `scripts/leverage-overrides.json` 的人工修正/借用和 `scripts/plan-display.json` 的短名；无法匹配的模型会保留等级但标记为 `unmatched`，不会猜测映射。可用 `--overrides`、`--display` 指定其他文件，`--strict-stale` 在修正记录过期时直接失败。
 
 ## 来源与致谢
 
