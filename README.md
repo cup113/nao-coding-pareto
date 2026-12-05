@@ -56,4 +56,12 @@
 * 新模型测试后，总榜实时更新
 * 每月底做一次成绩归档
 
+---
+
+## 致谢
+
+- 主项目预览：[https://llm2014.github.io/llm_benchmark](https://llm2014.github.io/llm_benchmark)
+- 主项目代码仓库：[https://github.com/llm2014/llm_benchmark](https://github.com/llm2014/llm_benchmark)
+- 订阅杠杆（leverage）数据来源：[https://model-plan-chart.pages.dev](https://model-plan-chart.pages.dev)
+
 
