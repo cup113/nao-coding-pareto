@@ -1,0 +1,49 @@
+{
+  "schemaVersion": 1,
+  "script": "scripts/extract_leverage.mjs",
+  "scriptVersion": 1,
+  "extracted_at": "2026-12-05T12:50:14.584Z",
+  "source_page": {
+    "generated": "2026-12-04",
+    "source": "Artificial Analysis Intelligence Index v5.0.2（2026-10-28 全量抓取；12-04 随 v5.0.2 全量重抓：Terminal-Bench 4.1 取代 4.0、FrontierCode 2.0 重新评分；AA 还没按 v5 重测的模型暂不出点）",
+    "fx_cny_per_usd": 6.7154
+  },
+  "html": {
+    "path": "cost/model-plan-chart.pages.dev.html",
+    "bytes": 8031782,
+    "sha256": "5bc23998447981c5f56a5b8dbf720fac56babbf5e6e07245535c3b1683dcb128"
+  },
+  "counts": {
+    "points_total": 3099,
+    "subscription_points": 2998,
+    "api_points": 101,
+    "plans": 151,
+    "model_families": 52,
+    "leverage_rows": 2998,
+    "leverage_rows_peak_or_single": 2910
+  },
+  "columns": {
+    "leverage_csv": {
+      "plan_id": "vkey|plan, stable join key",
+      "monthly_cny": "plan price per month in CNY (source already normalised by its fx)",
+      "model_family": "model family as named by the source page",
+      "model_aa_name": "Artificial Analysis display name (effort included)",
+      "effort": "reasoning effort tier; 默认 means the plan lists one tier only",
+      "time_of_day": "高峰 / 闲时 for plans with time-of-day pricing, empty otherwise",
+      "leverage_published": "the leverage printed by the source page (1 decimal)",
+      "leverage_exact": "recomputed api_cost_usd / plan_cost_usd (4 decimals)",
+      "leverage_min": "api_cost_usd / plan_cost_max_usd (conservative plan cost)",
+      "leverage_max": "api_cost_usd / plan_cost_min_usd (optimistic plan cost)",
+      "api_cost_usd": "official-API cost for the benchmark task, USD",
+      "plan_cost_usd": "subscription-equivalent cost for the same task, USD",
+      "leverage_confidence": "source page confidence label for the cost estimate",
+      "notes": "source page flags, joined with ' | '"
+    },
+    "formula": "leverage = official API cost per task / subscription-equivalent cost per task"
+  },
+  "warnings": [],
+  "diagnostics": {
+    "leverage_published_vs_exact_over_0_06": 8,
+    "non_positive_leverage_rows": 0
+  }
+}
