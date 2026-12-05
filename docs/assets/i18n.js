@@ -746,6 +746,162 @@ const TRANSLATIONS = {
     "zh-CN": "1/A 代表扣分数/档位",
     "en-US": "1/A means deduction points / grade",
   },
+  "plan.title": {
+    "zh-CN": "订阅",
+    "en-US": "Subscription",
+  },
+  "plan.mode.label": {
+    "zh-CN": "价格口径",
+    "en-US": "Price basis",
+  },
+  "plan.mode.list": {
+    "zh-CN": "刊例价",
+    "en-US": "List price",
+  },
+  "plan.mode.plan": {
+    "zh-CN": "订阅",
+    "en-US": "Subscription",
+  },
+  "plan.budget.label": {
+    "zh-CN": "套餐月费上限",
+    "en-US": "Plan budget cap",
+  },
+  "plan.budget.unlimited": {
+    "zh-CN": "不限",
+    "en-US": "No cap",
+  },
+  "plan.tasks.title": {
+    "zh-CN": "题目",
+    "en-US": "Tasks",
+  },
+  "plan.tasks.all": {
+    "zh-CN": "全选",
+    "en-US": "Select all",
+  },
+  "plan.tasks.none": {
+    "zh-CN": "清空",
+    "en-US": "Clear",
+  },
+  "plan.tasks.aria": {
+    "zh-CN": "选择要显示的题目",
+    "en-US": "Choose tasks to show",
+  },
+  "plan.aria": {
+    "zh-CN": "订阅价格筛选",
+    "en-US": "Subscription pricing filters",
+  },
+  "plan.status.loading": {
+    "zh-CN": "正在加载套餐杠杆…",
+    "en-US": "Loading plan leverage…",
+  },
+  "plan.status.error": {
+    "zh-CN": "套餐杠杆加载失败，已回退到刊例价。",
+    "en-US": "Failed to load plan leverage; falling back to list prices.",
+  },
+  "plan.note.title": {
+    "zh-CN": "订阅说明",
+    "en-US": "Subscription notes",
+  },
+  "plan.note.formula": {
+    "zh-CN": "订阅实际价 = 刊例价 ÷ 该模型的套餐杠杆。",
+    "en-US": "Subscription price = list price ÷ the model's leverage on that plan.",
+  },
+  "plan.note.leverage": {
+    "zh-CN": "杠杆来自 model-plan-chart（{{date}}）：同一任务在官方 API 与套餐内的成本之比。",
+    "en-US": "Leverage comes from model-plan-chart ({{date}}): the cost ratio for the same task on the official API versus inside a plan.",
+  },
+  "plan.note.currency": {
+    "zh-CN": "刊例价按 $1 = ¥6.7 折算；套餐月费是固定支出，订阅实际价是每任务摊销。",
+    "en-US": "List prices are converted at $1 = ¥6.7. The monthly fee is a fixed cost; the subscription price is amortized per task.",
+  },
+  "plan.note.fallback": {
+    "zh-CN": "预算外或没有套餐数据的格子显示刊例价；已停售套餐不参与计算。",
+    "en-US": "Cells outside the budget or without plan data show the list price; discontinued plans are excluded.",
+  },
+  "plan.note.ack": {
+    "zh-CN": "致谢：",
+    "en-US": "Acknowledgements:",
+  },
+  "plan.drawer.kicker": {
+    "zh-CN": "套餐对比",
+    "en-US": "Plan comparison",
+  },
+  "plan.drawer.close": {
+    "zh-CN": "关闭套餐对比",
+    "en-US": "Close plan comparison",
+  },
+  "plan.drawer.price": {
+    "zh-CN": "预算内的每任务实际价",
+    "en-US": "Cheapest per-task price in budget",
+  },
+  "plan.drawer.list": {
+    "zh-CN": "刊例价",
+    "en-US": "List price",
+  },
+  "plan.drawer.plan": {
+    "zh-CN": "套餐",
+    "en-US": "Plan",
+  },
+  "plan.drawer.monthly": {
+    "zh-CN": "月费",
+    "en-US": "Monthly",
+  },
+  "plan.drawer.leverage": {
+    "zh-CN": "杠杆",
+    "en-US": "Leverage",
+  },
+  "plan.drawer.actual": {
+    "zh-CN": "实际价",
+    "en-US": "Actual",
+  },
+  "plan.drawer.budget": {
+    "zh-CN": "预算 {{budget}} / 月 · {{count}} 个套餐在预算内",
+    "en-US": "Budget {{budget}}/mo · {{count}} plans inside the budget",
+  },
+  "plan.drawer.noPrice": {
+    "zh-CN": "该任务没有刊例价，无法折算订阅价。",
+    "en-US": "This task has no list price, so no subscription price can be derived.",
+  },
+  "plan.drawer.noData": {
+    "zh-CN": "该模型没有匹配到订阅套餐。",
+    "en-US": "No subscription plans matched this model.",
+  },
+  "plan.drawer.overBudget": {
+    "zh-CN": "预算内没有套餐，格子显示刊例价。",
+    "en-US": "No plans inside the budget; the cell shows the list price.",
+  },
+  "plan.drawer.legacy": {
+    "zh-CN": "已停售",
+    "en-US": "Discontinued",
+  },
+  "plan.confidence.official": {
+    "zh-CN": "官方精确",
+    "en-US": "Official",
+  },
+  "plan.confidence.multi": {
+    "zh-CN": "多源一致",
+    "en-US": "Multi-source",
+  },
+  "plan.confidence.single": {
+    "zh-CN": "单一来源",
+    "en-US": "Single source",
+  },
+  "plan.confidence.medium": {
+    "zh-CN": "中等分歧",
+    "en-US": "Moderate spread",
+  },
+  "plan.confidence.wide": {
+    "zh-CN": "分歧大",
+    "en-US": "Wide spread",
+  },
+  "plan.confidence.derived": {
+    "zh-CN": "推导值",
+    "en-US": "Derived",
+  },
+  "plan.drawer.offPeak": {
+    "zh-CN": "闲时 {{leverage}}×",
+    "en-US": "Off-peak {{leverage}}×",
+  },
 };
 
 const listeners = new Set();

@@ -6,7 +6,7 @@ import {
   onLocaleChange,
   setLocale,
   t,
-} from "./i18n.js?v=20261203-cover-final-2";
+} from "./i18n.js?v=20261205-plan-1";
 import {
   CATEGORY_CHART_CONFIG,
   CATEGORY_ORDER,
@@ -21,6 +21,7 @@ import {
   buildCodeV3InsightIndex,
   buildDatasetKey,
   classifyModelCountry,
+  convertCurrency,
   extractCodeV3TaskId,
   formatPriceForLocale,
   getDatasetDirectoryFromPath,
@@ -32,6 +33,7 @@ import {
   parseCodeV3RankGrade as parseCodeV3RankGradeValue,
   parseCsv,
   parseCurrencyNumber,
+  parseCurrencyValue,
   parseSortableNumber,
   resolveCodeV3Insight,
   sortRows as sortBenchmarkRows,
@@ -70,6 +72,10 @@ const prefersDarkQuery =
 
 const MODEL_LOGO_MAP_PATH = "data/model-logo-map.json";
 const MODEL_SERIES_PATH = "data/series.json";
+const PLAN_LEVERAGE_PATH = "data/pricing/plan-leverage.json";
+const PLAN_BUDGET_MIN = 30;
+const PLAN_BUDGET_MAX = 1500;
+const PLAN_BUDGET_TICKS = [50, 100, 200, 500, Infinity];
 const VALID_VIEWS = new Set(["board", "trends"]);
 const SIMPLE_HIDDEN_HEADERS_BY_CATEGORY = {
   logic: new Set(["变更", "价格(元/百万)", "发布时间"]),
@@ -190,6 +196,16 @@ const state = {
   },
   modelSeries: {},
   insights: createEmptyCodeV3InsightIndex(),
+  plan: {
+    mode: "list",
+    budget: 200,
+    tasks: new Set(),
+    taskIds: [],
+    models: new Map(),
+    status: "idle",
+    leverageGenerated: "",
+    benchmarkMonth: "",
+  },
   trends: {
     category: null,
     mode: "rank",
@@ -230,6 +246,21 @@ const elements = {
   tableStickyScope: document.getElementById("tableStickyScope"),
   tableContainer: document.getElementById("tableContainer"),
   tableNote: document.getElementById("tableNote"),
+  planNote: document.getElementById("planNote"),
+  planControls: document.getElementById("planControls"),
+  planCard: document.getElementById("planCard"),
+  planMode: document.getElementById("planMode"),
+  planModeList: document.getElementById("planModeList"),
+  planModePlan: document.getElementById("planModePlan"),
+  planConfig: document.getElementById("planConfig"),
+  planBudget: document.getElementById("planBudget"),
+  planBudgetValue: document.getElementById("planBudgetValue"),
+  planBudgetScale: document.getElementById("planBudgetScale"),
+  planBudgetLabel: document.getElementById("planBudgetLabel"),
+  planTaskChips: document.getElementById("planTaskChips"),
+  planTasksAll: document.getElementById("planTasksAll"),
+  planCardTitle: document.getElementById("planCardTitle"),
+  planTasksTitle: document.getElementById("planTasksTitle"),
   datasetMeta: document.getElementById("datasetMeta"),
   datasetLabel: document.getElementById("datasetLabel"),
   inferenceLabel: document.getElementById("inferenceLabel"),
@@ -334,6 +365,7 @@ function initializeLocaleUi() {
     applyFiltersAndRender();
     updateLanguageToggle();
     updateMeta();
+    if (planDrawerContext) renderPlanDrawer();
     if (state.view === "trends") {
       charts.renderTrends();
     }
@@ -433,6 +465,7 @@ function updateStaticCopy() {
     elements.searchInput.setAttribute("aria-label", t("controls.search.aria"));
     elements.searchInput.placeholder = t("controls.search.placeholder");
   }
+  updatePlanStaticCopy();
   if (elements.exportImageLabel) {
     elements.exportImageLabel.textContent = t("table.export.button");
   }
@@ -596,6 +629,9 @@ function parseHashState(rawHash = window.location.hash) {
     inferenceFilter: normalizeInferenceFilter((params.get("inference") || "").trim()),
     countryFilter: normalizeCountryFilter((params.get("country") || "").trim()),
     searchQuery: (params.get("search") || "").trim(),
+    planMode: (params.get("plan") || "") === "1",
+    planBudget: (params.get("budget") || "").trim(),
+    planTasks: params.has("tasks") ? (params.get("tasks") || "").trim() : null,
   };
 }
 
@@ -641,6 +677,25 @@ function buildHashFromState() {
   if (state.searchQuery) {
     params.set("search", state.searchQuery);
   }
+  if (state.currentCategory === "code_v3") {
+    if (state.plan.mode === "plan") {
+      params.set("plan", "1");
+      params.set(
+        "budget",
+        Number.isFinite(state.plan.budget) ? String(state.plan.budget) : "inf"
+      );
+    }
+    if (state.plan.taskIds.length) {
+      if (state.plan.tasks.size === 0) {
+        params.set("tasks", "none");
+      } else if (state.plan.tasks.size < state.plan.taskIds.length) {
+        params.set(
+          "tasks",
+          state.plan.taskIds.filter((id) => state.plan.tasks.has(id)).join(",")
+        );
+      }
+    }
+  }
   return params.toString();
 }
 
@@ -654,6 +709,33 @@ function syncHashFromState() {
   const basePath = `${window.location.pathname}${window.location.search}`;
   const nextUrl = nextHash ? `${basePath}#${nextHash}` : basePath;
   window.history.replaceState(null, "", nextUrl);
+}
+
+function applyPlanHashState(hashState) {
+  if (hashState.planBudget) {
+    const value = hashState.planBudget === "inf" ? Infinity : Number(hashState.planBudget);
+    if (value === Infinity || Number.isFinite(value)) {
+      state.plan.budget =
+        value === Infinity ? Infinity : Math.min(PLAN_BUDGET_MAX, Math.max(PLAN_BUDGET_MIN, value));
+      renderPlanBudget();
+    }
+  }
+
+  if (hashState.planTasks !== null) {
+    if (!hashState.planTasks || hashState.planTasks === "none") {
+      state.plan.tasks.clear();
+    } else {
+      const valid = new Set(state.plan.taskIds);
+      const selected = hashState.planTasks
+        .split(",")
+        .map((taskId) => taskId.trim().toUpperCase())
+        .filter((taskId) => valid.has(taskId));
+      state.plan.tasks = new Set(selected.length ? selected : state.plan.taskIds);
+    }
+    renderPlanTaskChips();
+  }
+
+  setPlanMode(hashState.planMode ? "plan" : "list", { refresh: false });
 }
 
 async function applyStateFromHash(rawHash = window.location.hash) {
@@ -719,6 +801,10 @@ async function applyStateFromHash(rawHash = window.location.hash) {
     const nextSearch = hashState.searchQuery;
     state.searchQuery = nextSearch;
     elements.searchInput.value = nextSearch;
+
+    if (state.currentCategory === "code_v3") {
+      applyPlanHashState(hashState);
+    }
 
     applyFiltersAndRender();
   } finally {
@@ -1114,6 +1200,8 @@ function bindEventHandlers() {
     hideCodeV3InsightPopover();
     if (target.isConnected) target.focus();
   });
+
+  bindPlanEventHandlers();
 }
 
 async function handleCategoryChange(category, options = {}) {
@@ -1140,6 +1228,7 @@ async function handleCategoryChange(category, options = {}) {
   state.insights = createEmptyCodeV3InsightIndex();
   hideCodeV3InsightPopover();
   updateMeta();
+  updatePlanControlsVisibility();
   showPlaceholder(t("placeholders.loadingCategory"));
 
   const datasets = getDatasetsForCategory(category);
@@ -1284,6 +1373,9 @@ async function loadDatasetByKey(key) {
     };
   });
 
+  syncPlanTasksFromHeaders();
+  updatePlanControlsVisibility();
+
   // 数据集的默认序为“中位分数”降序（无该列则不排序）
   const medianScoreIndex = displayHeaders.indexOf("中位分数");
   if (medianScoreIndex !== -1) {
@@ -1398,6 +1490,548 @@ function isSimpleHiddenHeader(header) {
   return hiddenHeaders.has(String(header ?? "").trim().toLowerCase());
 }
 
+/* ---------------- 订阅视图：刊例价 / 订阅价切换 ---------------- */
+
+let planDrawer = null;
+let planDrawerBackdrop = null;
+let planDrawerContext = null;
+
+function isPlanMode() {
+  return state.currentCategory === "code_v3" && state.plan.mode === "plan";
+}
+
+function isPlanTaskHeader(header) {
+  return extractCodeV3TaskId(header) !== null;
+}
+
+function isHiddenPlanTask(header) {
+  if (state.currentCategory !== "code_v3") return false;
+  const taskId = extractCodeV3TaskId(header);
+  if (!taskId || !state.plan.taskIds.length) return false;
+  return !state.plan.tasks.has(taskId);
+}
+
+function syncPlanTasksFromHeaders() {
+  const ids = state.headers
+    .filter((header) => extractCodeV3TaskId(header) !== null)
+    .map((header) => extractCodeV3TaskId(header));
+  state.plan.taskIds = ids;
+  if (!ids.length) {
+    state.plan.tasks.clear();
+    return;
+  }
+  const kept = ids.filter((id) => state.plan.tasks.has(id));
+  state.plan.tasks = new Set(kept.length ? kept : ids);
+}
+
+function updatePlanControlsVisibility() {
+  const isCodeV3 = state.currentCategory === "code_v3";
+  if (elements.planControls) {
+    elements.planControls.hidden = !isCodeV3;
+  }
+  if (!isCodeV3) {
+    closePlanDrawer();
+    if (elements.planNote) {
+      elements.planNote.hidden = true;
+      elements.planNote.innerHTML = "";
+    }
+    return;
+  }
+  syncPlanTasksFromHeaders();
+  renderPlanMode();
+  renderPlanBudget();
+  renderPlanTaskChips();
+  renderPlanNote();
+}
+
+function updatePlanStaticCopy() {
+  if (elements.planControls) elements.planControls.setAttribute("aria-label", t("plan.aria"));
+  if (elements.planMode) elements.planMode.setAttribute("aria-label", t("plan.mode.label"));
+  if (elements.planModeList) elements.planModeList.textContent = t("plan.mode.list");
+  if (elements.planModePlan) elements.planModePlan.textContent = t("plan.mode.plan");
+  if (elements.planBudgetLabel) elements.planBudgetLabel.textContent = t("plan.budget.label");
+  if (elements.planCardTitle) elements.planCardTitle.textContent = t("plan.title");
+  if (elements.planTasksTitle) elements.planTasksTitle.textContent = t("plan.tasks.title");
+  if (elements.planTaskChips) elements.planTaskChips.setAttribute("aria-label", t("plan.tasks.aria"));
+  renderPlanBudget();
+  renderPlanTaskChips();
+}
+
+function renderPlanMode() {
+  if (!elements.planMode) return;
+  const plan = state.plan.mode === "plan";
+  elements.planModeList?.setAttribute("aria-pressed", String(!plan));
+  elements.planModePlan?.setAttribute("aria-pressed", String(plan));
+  if (elements.planConfig) elements.planConfig.hidden = !plan;
+  elements.planConfig?.closest(".plan-card")?.classList.toggle("is-expanded", plan);
+}
+
+function setPlanMode(mode, { refresh = true } = {}) {
+  const next = mode === "plan" ? "plan" : "list";
+  if (state.plan.mode === next) return;
+  state.plan.mode = next;
+  if (next === "plan") {
+    if (state.plan.status !== "loading" && state.plan.status !== "ready") loadPlanLeverage();
+  } else {
+    closePlanDrawer();
+  }
+  renderPlanMode();
+  if (refresh) renderTable();
+  renderPlanNote();
+  syncHashFromState();
+}
+
+async function loadPlanLeverage() {
+  if (state.plan.status === "loading" || state.plan.status === "ready") return;
+  state.plan.status = "loading";
+  renderPlanNote();
+  try {
+    const response = await fetch(PLAN_LEVERAGE_PATH, { cache: "no-cache" });
+    if (!response.ok) {
+      throw new Error(`Unable to load plan leverage: ${response.status}`);
+    }
+    const payload = await response.json();
+    const models = new Map();
+    Object.entries(payload?.models || {}).forEach(([id, model]) => {
+      if (model && Array.isArray(model.plans)) models.set(id, model);
+    });
+    state.plan.models = models;
+    state.plan.leverageGenerated = String(payload?.leverage_generated || "");
+    state.plan.benchmarkMonth = String(payload?.benchmark_month || "");
+    state.plan.status = "ready";
+  } catch (error) {
+    console.error("Unable to load plan leverage.", error);
+    state.plan.status = "error";
+  }
+  if (state.plan.mode === "plan") renderTable();
+  renderPlanNote();
+  if (planDrawerContext) renderPlanDrawer();
+}
+
+function planBudgetFromSlider(value) {
+  const position = Math.min(100, Math.max(0, Number(value) || 0));
+  if (position >= 100) return Infinity;
+  const budget = PLAN_BUDGET_MIN * Math.pow(PLAN_BUDGET_MAX / PLAN_BUDGET_MIN, position / 100);
+  return Math.round(budget / 10) * 10;
+}
+
+function planSliderFromBudget(budget) {
+  if (!Number.isFinite(budget)) return 100;
+  const clamped = Math.min(PLAN_BUDGET_MAX, Math.max(PLAN_BUDGET_MIN, budget));
+  return Math.round(
+    (Math.log(clamped / PLAN_BUDGET_MIN) / Math.log(PLAN_BUDGET_MAX / PLAN_BUDGET_MIN)) * 100
+  );
+}
+
+function formatPlanMoney(cny) {
+  if (typeof cny !== "number" || !Number.isFinite(cny)) return "—";
+  const target = state.locale === "en-US" ? "USD" : "CNY";
+  const amount = convertCurrency(cny, "CNY", target);
+  const decimals = Math.abs(amount) >= 1 ? 2 : 3;
+  const text = amount.toLocaleString("en-US", {
+    minimumFractionDigits: decimals,
+    maximumFractionDigits: decimals,
+  });
+  return `${target === "USD" ? "$" : "¥"}${text}`;
+}
+
+function formatPlanBudget(budget) {
+  return formatPlanBudgetValue(budget);
+}
+
+function formatPlanBudgetValue(budget) {
+  if (!Number.isFinite(budget)) return t("plan.budget.unlimited");
+  const target = state.locale === "en-US" ? "USD" : "CNY";
+  const amount = convertCurrency(budget, "CNY", target);
+  const decimals = Number.isInteger(amount) ? 0 : 2;
+  const text = amount.toLocaleString("en-US", {
+    minimumFractionDigits: decimals,
+    maximumFractionDigits: decimals,
+  });
+  return `${target === "USD" ? "$" : "¥"}${text}`;
+}
+
+function formatPlanLeverage(value) {
+  const leverage = Number(value);
+  return Number.isFinite(leverage) ? `${leverage.toFixed(2)}×` : "—";
+}
+
+const PLAN_CONFIDENCE_KEYS = new Map([
+  ["官方精确", "plan.confidence.official"],
+  ["多源一致", "plan.confidence.multi"],
+  ["单一来源", "plan.confidence.single"],
+  ["中等分歧", "plan.confidence.medium"],
+  ["分歧大", "plan.confidence.wide"],
+  ["推导值", "plan.confidence.derived"],
+]);
+
+function formatPlanConfidence(value) {
+  const label = String(value ?? "").trim();
+  const key = PLAN_CONFIDENCE_KEYS.get(label);
+  return key ? t(key) : label;
+}
+
+function formatPlanDisplayName(plan) {
+  const name = String(plan?.plan ?? "");
+  if (!plan?.legacy) return name;
+  return name.replace(/\s*（老档）\s*/g, "").trim() || name;
+}
+
+function renderPlanBudget() {
+  if (!elements.planBudget) return;
+  elements.planBudget.value = String(planSliderFromBudget(state.plan.budget));
+  if (elements.planBudgetValue) {
+    elements.planBudgetValue.textContent = formatPlanBudget(state.plan.budget);
+  }
+  if (!elements.planBudgetScale) return;
+  elements.planBudgetScale.innerHTML = PLAN_BUDGET_TICKS.map((value) => {
+    const position = planSliderFromBudget(value);
+    const active = state.plan.budget === value;
+    const label = Number.isFinite(value) ? formatPlanBudget(value) : t("plan.budget.unlimited");
+    const edge = position >= 99 ? " plan-budget-tick--last" : "";
+    return `<button type="button" class="plan-budget-tick${edge}" style="left:${position}%" data-plan-budget="${
+      value === Infinity ? "inf" : value
+    }" aria-pressed="${active}">${label}</button>`;
+  }).join("");
+}
+
+function renderPlanTaskChips() {
+  if (!elements.planTaskChips) return;
+  const ids = state.plan.taskIds;
+  if (!ids.length) {
+    elements.planTaskChips.innerHTML = `<span class="plan-task-empty">—</span>`;
+    if (elements.planTasksAll) elements.planTasksAll.hidden = true;
+    return;
+  }
+  if (elements.planTasksAll) {
+    elements.planTasksAll.hidden = false;
+    elements.planTasksAll.textContent =
+      state.plan.tasks.size === ids.length ? t("plan.tasks.none") : t("plan.tasks.all");
+  }
+  elements.planTaskChips.innerHTML = ids.map((taskId) => {
+    const header = state.headers.find((item) => extractCodeV3TaskId(item) === taskId);
+    const name = String(header || "").replace(/\s*\([A-Z]\)\s*$/, "").trim() || taskId;
+    const active = state.plan.tasks.has(taskId);
+    return `<button type="button" class="plan-task-chip" data-plan-task="${taskId}" aria-pressed="${active}"><span class="plan-task-key">${taskId}</span>${name}</button>`;
+  }).join("");
+}
+
+function getPlanCellData(modelId, header, rawValue) {
+  if (!isPlanMode()) return null;
+  if (isCodeV3AuxiliaryHeader(header)) return null;
+  if (!extractCodeV3TaskId(header)) return null;
+  const parsed = parseCodeV3RankGradeValue(rawValue);
+  if (!parsed) return null;
+  const price = parsed.price ? parseCurrencyValue(parsed.price) : null;
+  if (!price) return null;
+
+  const listCny = convertCurrency(price.amount, price.currency, "CNY");
+  const model = state.plan.models.get(String(modelId || "").trim());
+  const plans = Array.isArray(model?.plans) ? model.plans : [];
+  const eligible = plans.filter(
+    (plan) =>
+      !plan.legacy &&
+      Number(plan.monthlyCny) <= state.plan.budget &&
+      Number(plan.leverage) > 0
+  );
+  let best = null;
+  for (const plan of eligible) {
+    const actual = listCny / Number(plan.leverage);
+    if (!best || actual < best.actual) best = { actual, plan };
+  }
+  return {
+    parsed,
+    listRaw: parsed.price,
+    listCny,
+    plan: best ? best.plan : null,
+    actualCny: best ? best.actual : null,
+    hasPlans: plans.length > 0,
+  };
+}
+
+function appendPlanCellContent(target, data) {
+  const result = document.createElement("span");
+  result.className = "codev3-result codev3-result--plan";
+  result.appendChild(buildCodeV3Score(data.parsed));
+
+  if (data.plan) {
+    const price = document.createElement("span");
+    price.className = "codev3-plan-price";
+    price.textContent = formatPlanMoney(data.actualCny);
+    result.appendChild(price);
+
+    const plan = document.createElement("span");
+    plan.className = "codev3-plan-name";
+    plan.textContent = data.plan.plan;
+    result.appendChild(plan);
+  } else {
+    const price = document.createElement("span");
+    price.className = "codev3-price";
+    price.textContent = formatCodeV3Price(data.listRaw);
+    result.appendChild(price);
+  }
+
+  target.appendChild(result);
+}
+
+function escapeHtml(value) {
+  return String(value ?? "").replace(/[&<>"']/g, (character) => {
+    switch (character) {
+      case "&":
+        return "&amp;";
+      case "<":
+        return "&lt;";
+      case ">":
+        return "&gt;";
+      case '"':
+        return "&quot;";
+      default:
+        return "&#39;";
+    }
+  });
+}
+
+function ensurePlanDrawer() {
+  if (planDrawer) return;
+  planDrawerBackdrop = document.createElement("div");
+  planDrawerBackdrop.className = "plan-drawer-backdrop";
+  planDrawerBackdrop.addEventListener("click", closePlanDrawer);
+  document.body.appendChild(planDrawerBackdrop);
+
+  planDrawer = document.createElement("aside");
+  planDrawer.className = "plan-drawer";
+  planDrawer.setAttribute("role", "dialog");
+  planDrawer.setAttribute("aria-modal", "true");
+  planDrawer.setAttribute("aria-labelledby", "planDrawerTitle");
+  planDrawer.setAttribute("aria-hidden", "true");
+  document.body.appendChild(planDrawer);
+}
+
+function openPlanDrawer(context) {
+  ensurePlanDrawer();
+  planDrawerContext = context;
+  renderPlanDrawer();
+  planDrawer.classList.add("is-open");
+  planDrawerBackdrop.classList.add("is-open");
+  planDrawer.setAttribute("aria-hidden", "false");
+  planDrawer.querySelector(".plan-drawer-close")?.focus();
+}
+
+function closePlanDrawer() {
+  if (!planDrawer) return;
+  const anchor = planDrawerContext?.anchor;
+  planDrawer.classList.remove("is-open");
+  planDrawerBackdrop?.classList.remove("is-open");
+  planDrawer.setAttribute("aria-hidden", "true");
+  planDrawerContext = null;
+  if (anchor && anchor.isConnected) anchor.focus();
+}
+
+function renderPlanDrawer() {
+  if (!planDrawer || !planDrawerContext) return;
+  const { modelId, header, rawValue } = planDrawerContext;
+  const taskId = extractCodeV3TaskId(header) || "";
+  const taskName = String(header || "").replace(/\s*\([A-Z]\)\s*$/, "").trim();
+  const parsed = parseCodeV3RankGradeValue(rawValue);
+  const price = parsed?.price ? parseCurrencyValue(parsed.price) : null;
+  const listCny = price ? convertCurrency(price.amount, price.currency, "CNY") : null;
+  const model = state.plan.models.get(String(modelId || "").trim());
+  const plans = Array.isArray(model?.plans) ? model.plans : [];
+
+  const eligible = plans.filter(
+    (plan) => !plan.legacy && Number(plan.monthlyCny) <= state.plan.budget && Number(plan.leverage) > 0
+  );
+  let best = null;
+  if (typeof listCny === "number") {
+    for (const plan of eligible) {
+      const actual = listCny / Number(plan.leverage);
+      if (!best || actual < best.actual) best = { actual, plan };
+    }
+  }
+
+  const grade = parsed
+    ? `<span class="codev3-score"><span class="codev3-grade codev3-grade--${parsed.gradeBase.toLowerCase()}">${escapeHtml(
+        parsed.rank !== null ? `${parsed.rank}/${parsed.grade}` : parsed.grade
+      )}</span></span>`
+    : `<span class="codev3-status">${escapeHtml(rawValue)}</span>`;
+
+  const priceBlock = best
+    ? `<div class="plan-drawer-price-block">
+        <span class="plan-drawer-price">${formatPlanMoney(best.actual)}</span>
+        <span class="plan-drawer-price-label">${t("plan.drawer.price")}</span>
+        <span class="plan-drawer-plan">${escapeHtml(best.plan.vendor)} · ${escapeHtml(formatPlanDisplayName(best.plan))}</span>
+      </div>
+      <div class="plan-drawer-side">${t("plan.drawer.list")} ${
+        typeof listCny === "number" ? formatPlanMoney(listCny) : "—"
+      }<br>${t("plan.drawer.leverage")} ${formatPlanLeverage(best.plan.leverage)} · ${t(
+        "plan.drawer.monthly"
+      )} ${formatPlanMoney(best.plan.monthlyCny)}</div>`
+    : `<div class="plan-drawer-price-block">
+        <span class="plan-drawer-price">—</span>
+        <span class="plan-drawer-price-label">${
+          typeof listCny === "number"
+            ? plans.length > 0
+              ? t("plan.drawer.overBudget")
+              : t("plan.drawer.noData")
+            : t("plan.drawer.noPrice")
+        }</span>
+      </div>
+      <div class="plan-drawer-side">${t("plan.drawer.list")} ${
+        typeof listCny === "number" ? formatPlanMoney(listCny) : "—"
+      }</div>`;
+
+  const orderedPlans = [...plans].sort(
+    (a, b) => Number(b.leverage) - Number(a.leverage) || Number(a.monthlyCny) - Number(b.monthlyCny)
+  );
+
+  const rows = orderedPlans
+    .map((plan) => {
+      const actual = typeof listCny === "number" ? listCny / Number(plan.leverage) : null;
+      const isBest = best?.plan?.id === plan.id;
+      const classes = [
+        isBest ? "is-best" : "",
+        plan.legacy || Number(plan.monthlyCny) > state.plan.budget ? "is-over" : "",
+      ]
+        .filter(Boolean)
+        .join(" ");
+      const legacy = plan.legacy
+        ? `<span class="plan-drawer-tag">${t("plan.drawer.legacy")}</span>`
+        : "";
+      const confidence = plan.confidence
+        ? `<span class="plan-drawer-tag">${escapeHtml(formatPlanConfidence(plan.confidence))}</span>`
+        : "";
+      return `<tr class="${classes}">
+        <td><span class="plan-drawer-plan-name">${escapeHtml(formatPlanDisplayName(plan))}</span><span class="plan-drawer-vendor">${escapeHtml(
+          plan.vendor
+        )}${confidence}${legacy}</span></td>
+        <td>${formatPlanMoney(plan.monthlyCny)}</td>
+        <td>${formatPlanLeverage(plan.leverage)}</td>
+        <td ${isBest ? 'class="is-best"' : ""}>${actual === null ? "—" : formatPlanMoney(actual)}</td>
+      </tr>`;
+    })
+    .join("");
+
+  const note =
+    plans.length > 0
+      ? t("plan.drawer.budget", {
+          budget: formatPlanBudget(state.plan.budget),
+          count: eligible.length,
+        })
+      : t("plan.drawer.noData");
+
+  const table =
+    plans.length > 0
+      ? `<table class="plan-drawer-table">
+          <thead><tr><th>${t("plan.drawer.plan")}</th><th>${t("plan.drawer.monthly")}</th><th>${t(
+            "plan.drawer.leverage"
+          )}</th><th>${t("plan.drawer.actual")}</th></tr></thead>
+          <tbody>${rows}</tbody>
+        </table>`
+      : `<p class="plan-drawer-empty">${t("plan.drawer.noData")}</p>`;
+
+  planDrawer.innerHTML = `
+    <header class="plan-drawer-head">
+      <button type="button" class="plan-drawer-close" aria-label="${t("plan.drawer.close")}">×</button>
+      <p class="plan-drawer-kicker">${t("plan.drawer.kicker")}</p>
+      <h2 class="plan-drawer-title" id="planDrawerTitle">${escapeHtml(modelId)}</h2>
+      <p class="plan-drawer-sub">${escapeHtml(taskName)}（${escapeHtml(taskId)}）</p>
+      <div class="plan-drawer-hero">${grade}${priceBlock}</div>
+    </header>
+    <div class="plan-drawer-body">
+      <p class="plan-drawer-note">${note}</p>
+      ${table}
+    </div>`;
+
+  planDrawer.querySelector(".plan-drawer-close")?.addEventListener("click", closePlanDrawer);
+}
+
+function renderPlanNote() {
+  const note = elements.planNote;
+  if (!note) return;
+  if (state.currentCategory !== "code_v3" || state.plan.mode !== "plan") {
+    note.hidden = true;
+    note.innerHTML = "";
+    return;
+  }
+
+  const date = state.plan.leverageGenerated || "2026-12-04";
+  let statusLine = "";
+  if (state.plan.status === "loading") {
+    statusLine = `<p class="plan-note-status">${t("plan.status.loading")}</p>`;
+  } else if (state.plan.status === "error") {
+    statusLine = `<p class="plan-note-status">${t("plan.status.error")}</p>`;
+  }
+
+  note.hidden = false;
+  note.innerHTML = `
+    <div class="note-head">
+      <h2 class="note-head-title">${t("plan.note.title")}</h2>
+      <span class="note-head-rule" aria-hidden="true"></span>
+    </div>
+    <div class="plan-note-body">
+      ${statusLine}
+      <p>${t("plan.note.formula")}</p>
+      <p>${t("plan.note.leverage", { date })}</p>
+      <p>${t("plan.note.currency")}</p>
+      <p>${t("plan.note.fallback")}</p>
+      <p class="plan-note-ack">${t("plan.note.ack")}
+        <a href="https://llm2014.github.io/llm_benchmark" target="_blank" rel="noopener noreferrer">llm2014.github.io/llm_benchmark</a> ·
+        <a href="https://github.com/llm2014/llm_benchmark" target="_blank" rel="noopener noreferrer">github.com/llm2014/llm_benchmark</a> ·
+        <a href="https://model-plan-chart.pages.dev" target="_blank" rel="noopener noreferrer">model-plan-chart.pages.dev</a>
+      </p>
+    </div>`;
+}
+
+function bindPlanEventHandlers() {
+  elements.planModeList?.addEventListener("click", () => setPlanMode("list"));
+  elements.planModePlan?.addEventListener("click", () => setPlanMode("plan"));
+
+  elements.planBudget?.addEventListener("input", (event) => {
+    state.plan.budget = planBudgetFromSlider(event.target.value);
+    renderPlanBudget();
+    renderTable();
+    renderPlanNote();
+    if (planDrawerContext) renderPlanDrawer();
+    syncHashFromState();
+  });
+
+  elements.planBudgetScale?.addEventListener("click", (event) => {
+    const tick = event.target.closest("[data-plan-budget]");
+    if (!tick) return;
+    state.plan.budget =
+      tick.dataset.planBudget === "inf" ? Infinity : Number(tick.dataset.planBudget);
+    renderPlanBudget();
+    renderTable();
+    renderPlanNote();
+    if (planDrawerContext) renderPlanDrawer();
+    syncHashFromState();
+  });
+
+  elements.planTaskChips?.addEventListener("click", (event) => {
+    const chip = event.target.closest("[data-plan-task]");
+    if (!chip) return;
+    const taskId = chip.dataset.planTask;
+    if (state.plan.tasks.has(taskId)) state.plan.tasks.delete(taskId);
+    else state.plan.tasks.add(taskId);
+    renderPlanTaskChips();
+    renderTable();
+    syncHashFromState();
+  });
+
+  elements.planTasksAll?.addEventListener("click", () => {
+    if (state.plan.tasks.size === state.plan.taskIds.length) state.plan.tasks.clear();
+    else state.plan.tasks = new Set(state.plan.taskIds);
+    renderPlanTaskChips();
+    renderTable();
+    syncHashFromState();
+  });
+
+  document.addEventListener("keydown", (event) => {
+    if (event.key !== "Escape" || !planDrawer?.classList.contains("is-open")) return;
+    closePlanDrawer();
+  });
+}
+
 function createSimpleDeleteButton(row, modelColumnIndex) {
   const button = document.createElement("button");
   button.type = "button";
@@ -1429,12 +2063,13 @@ function getExportColumnIndices() {
   const indices = [];
   state.headers.forEach((header, index) => {
     if (hidden && hidden.has(String(header ?? "").trim().toLowerCase())) return;
+    if (isHiddenPlanTask(header)) return;
     indices.push(index);
   });
   return indices;
 }
 
-function buildExportCell(header, rawValue, columnIndex, modelColumnIndex, isThink) {
+function buildExportCell(header, rawValue, columnIndex, modelColumnIndex, isThink, rowId = "") {
   const cell = {
     text: rawValue ? formatCellForDisplay(header, rawValue) : "—",
     sub: null,
@@ -1453,8 +2088,11 @@ function buildExportCell(header, rawValue, columnIndex, modelColumnIndex, isThin
   if (state.currentCategory === "code_v3") {
     const parsed = parseCodeV3RankGrade(rawValue);
     if (parsed) {
+      const planData = getPlanCellData(rowId, header, rawValue);
       cell.text = `${parsed.rank !== null ? `${parsed.rank}/` : ""}${parsed.grade}`;
-      cell.sub = formatCodeV3Price(parsed.price);
+      cell.sub = planData?.plan
+        ? `${formatPlanMoney(planData.actualCny)} · ${planData.plan.plan}`
+        : formatCodeV3Price(parsed.price);
       cell.tone = `grade-${parsed.gradeBase.toLowerCase()}`;
       cell.bold = true;
       return cell;
@@ -1493,11 +2131,22 @@ function buildExportPayload() {
 
   const rows = state.filteredRows
     .filter((row) => !state.deletedRowKeys.has(row.memoryKey))
-    .map((row) => ({
-      cells: indices.map((index) =>
-        buildExportCell(state.headers[index], row.cells[index], index, modelColumnIndex, row.isThink)
-      ),
-    }));
+    .map((row) => {
+      const rowId =
+        modelColumnIndex >= 0 ? String(row.cells[modelColumnIndex] ?? "").trim() : "";
+      return {
+        cells: indices.map((index) =>
+          buildExportCell(
+            state.headers[index],
+            row.cells[index],
+            index,
+            modelColumnIndex,
+            row.isThink,
+            rowId
+          )
+        ),
+      };
+    });
 
   const dataset =
     state.manifest.find((entry) => buildDatasetKey(entry) === state.currentDatasetKey) ?? null;
@@ -1751,7 +2400,7 @@ function getCodeV3PrimaryHeaderIndices(modelColumnIndex = -1) {
   if (state.currentCategory !== "code_v3") return [];
 
   return state.headers.reduce((indices, header, index) => {
-    if (index === modelColumnIndex || isCodeV3AuxiliaryHeader(header)) {
+    if (index === modelColumnIndex || isCodeV3AuxiliaryHeader(header) || isHiddenPlanTask(header)) {
       return indices;
     }
     indices.push(index);
@@ -1807,15 +2456,7 @@ function formatCodeV3Price(price) {
   return formatPriceForLocale(price, state.locale, { allowBare: true });
 }
 
-function appendCodeV3ValueContent(target, value) {
-  const parsed = parseCodeV3RankGrade(value);
-  if (!parsed) {
-    target.textContent = value;
-    return;
-  }
-
-  const result = document.createElement("span");
-  result.className = "codev3-result";
+function buildCodeV3Score(parsed) {
   const score = document.createElement("span");
   score.className = "codev3-score";
 
@@ -1830,7 +2471,19 @@ function appendCodeV3ValueContent(target, value) {
   grade.className = `codev3-grade codev3-grade--${parsed.gradeBase.toLowerCase()}`;
   grade.textContent = parsed.grade;
   score.appendChild(grade);
-  result.appendChild(score);
+  return score;
+}
+
+function appendCodeV3ValueContent(target, value) {
+  const parsed = parseCodeV3RankGrade(value);
+  if (!parsed) {
+    target.textContent = value;
+    return;
+  }
+
+  const result = document.createElement("span");
+  result.className = "codev3-result";
+  result.appendChild(buildCodeV3Score(parsed));
 
   const price = formatCodeV3Price(parsed.price);
   if (price) {
@@ -2083,6 +2736,7 @@ function resolveFieldByGroup(row, fieldGroup, headerIndexMap, usedIndices) {
     return {
       label: rawHeader ? getHeaderLabel(rawHeader) : t("table.mobile.unnamedField"),
       value: formatCellForDisplay(rawHeader, value),
+      rawValue: value,
       rawHeader,
       tone,
       statusClass: getCodeV3StatusClass(value),
@@ -2155,13 +2809,39 @@ function appendStructuredMetric(rowElement, metric, rowId = "") {
   if (metric.statusClass) {
     value.classList.add(...metric.statusClass.split(" "));
   }
-  appendCodeV3ValueContent(value, metric.value);
+
+  const planData =
+    state.currentCategory === "code_v3" && state.plan.mode === "plan" && metric.rawValue
+      ? getPlanCellData(rowId, metric.rawHeader, metric.rawValue)
+      : null;
+
+  if (planData) {
+    appendPlanCellContent(value, planData);
+    item.classList.add("mobile-card-row-metric--plan");
+    item.tabIndex = 0;
+    item.setAttribute("role", "button");
+    const openThisPlan = () =>
+      openPlanDrawer({
+        modelId: rowId,
+        header: metric.rawHeader,
+        rawValue: metric.rawValue,
+        anchor: item,
+      });
+    item.addEventListener("click", openThisPlan);
+    item.addEventListener("keydown", (event) => {
+      if (event.key !== "Enter" && event.key !== " ") return;
+      event.preventDefault();
+      openThisPlan();
+    });
+  } else {
+    appendCodeV3ValueContent(value, metric.value);
+    if (state.currentCategory === "code_v3") {
+      attachMobileCodeV3InsightTarget(item, { rowId, header: metric.rawHeader });
+    }
+  }
 
   item.appendChild(label);
   item.appendChild(value);
-  if (state.currentCategory === "code_v3") {
-    attachMobileCodeV3InsightTarget(item, { rowId, header: metric.rawHeader });
-  }
   rowElement.appendChild(item);
 }
 
@@ -2181,6 +2861,7 @@ function buildMetricFromIndex(row, index, usedIndices) {
   return {
     label: rawHeader ? getHeaderLabel(rawHeader) : t("table.mobile.unnamedField"),
     value: formatCellForDisplay(rawHeader, value),
+    rawValue: value,
     rawHeader,
     statusClass: getCodeV3StatusClass(value),
   };
@@ -2417,6 +3098,7 @@ function renderTable() {
   container.classList.remove("mobile-cards");
   container.classList.remove("table-container--codev3");
   renderTableNote();
+  renderPlanNote();
 
   if (!state.headers.length) {
     showPlaceholder(t("placeholders.selectDataset"));
@@ -2437,6 +3119,7 @@ function renderTable() {
   const headerIndexMap = buildHeaderIndexMap(state.headers);
   const modelColumnIndex = findModelColumnIndex(state.headers);
   const isCodeV3Table = state.currentCategory === "code_v3";
+  const planMode = isPlanMode();
   // 成本列（logic 为“测试成本(元)”，vision 为“成本”）：用于 hover 局部对比
   const costHeader = CATEGORY_CHART_CONFIG[state.currentCategory]?.cost ?? null;
   const costColumnIndex = costHeader ? state.headers.indexOf(costHeader) : -1;
@@ -2453,7 +3136,7 @@ function renderTable() {
   const headerRow = document.createElement("tr");
 
   state.headers.forEach((header, index) => {
-    if (isSimpleHiddenHeader(header)) return;
+    if (isSimpleHiddenHeader(header) || isHiddenPlanTask(header)) return;
     const th = document.createElement("th");
     th.textContent = getHeaderLabel(header);
     if (isCodeV3Table) {
@@ -2496,7 +3179,9 @@ function renderTable() {
       tr.dataset.family = family;
     }
     row.cells.forEach((cell, columnIndex) => {
-      if (isSimpleHiddenHeader(state.headers[columnIndex])) return;
+      if (isSimpleHiddenHeader(state.headers[columnIndex]) || isHiddenPlanTask(state.headers[columnIndex])) {
+        return;
+      }
       const td = document.createElement("td");
       if (isCodeV3Table) {
         td.classList.add(
@@ -2534,16 +3219,45 @@ function renderTable() {
         td.classList.add(cellBackgroundClass);
       }
       let modelCellContent = null;
+      const planData =
+        isCodeV3Table && planMode && columnIndex !== modelColumnIndex
+          ? getPlanCellData(rowId, state.headers[columnIndex], cell)
+          : null;
       if (columnIndex === modelColumnIndex) {
         modelCellContent = document.createElement("span");
         modelCellContent.className = "model-cell-content";
         appendModelNameContent(modelCellContent, displayValue);
         td.appendChild(modelCellContent);
+      } else if (planData) {
+        appendPlanCellContent(td, planData);
+        td.classList.add("codev3-cell--plan");
+        td.tabIndex = 0;
+        td.setAttribute("role", "button");
+        const planHint = planData.plan
+          ? `${formatPlanMoney(planData.actualCny)} · ${planData.plan.plan}`
+          : formatCodeV3Price(planData.listRaw) || "";
+        td.setAttribute(
+          "aria-label",
+          `${rowId} · ${getHeaderLabel(state.headers[columnIndex])} · ${planHint}`
+        );
+        const openThisPlan = () =>
+          openPlanDrawer({
+            modelId: rowId,
+            header: state.headers[columnIndex],
+            rawValue: cell,
+            anchor: td,
+          });
+        td.addEventListener("click", openThisPlan);
+        td.addEventListener("keydown", (event) => {
+          if (event.key !== "Enter" && event.key !== " ") return;
+          event.preventDefault();
+          openThisPlan();
+        });
       } else {
         appendCodeV3ValueContent(td, displayValue);
       }
 
-      if (isCodeV3Table && columnIndex !== modelColumnIndex) {
+      if (isCodeV3Table && columnIndex !== modelColumnIndex && !planMode) {
         attachCodeV3InsightCell(td, {
           rowId,
           header: state.headers[columnIndex],

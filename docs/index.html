@@ -30,7 +30,7 @@
     />
 
     <link rel="icon" type="image/png" sizes="64x64" href="assets/favicon.png" />
-    <link rel="stylesheet" href="assets/styles.css?v=20261203-cover-final-2" />
+    <link rel="stylesheet" href="assets/styles.css?v=20261205-plan-1" />
     <script type="application/ld+json">
       {
         "@context": "https://schema.org",
@@ -137,6 +137,35 @@
           </button>
         </section>
 
+        <section class="plan-controls" id="planControls" hidden>
+          <div class="plan-card plan-card--subscription">
+            <div class="plan-card-head">
+              <span class="plan-card-title" id="planCardTitle">订阅</span>
+              <div class="plan-mode" id="planMode" role="group" aria-label="价格口径">
+                <button type="button" class="plan-mode-button" data-plan-mode="list" aria-pressed="true" id="planModeList">刊例价</button>
+                <button type="button" class="plan-mode-button" data-plan-mode="plan" aria-pressed="false" id="planModePlan">订阅</button>
+              </div>
+            </div>
+            <div class="plan-config" id="planConfig" hidden>
+              <div class="plan-budget">
+                <div class="plan-budget-head">
+                  <label for="planBudget" id="planBudgetLabel">套餐月费上限</label>
+                  <output for="planBudget" id="planBudgetValue">¥200</output>
+                </div>
+                <input type="range" id="planBudget" min="0" max="100" step="1" value="48" aria-label="套餐月费上限" />
+                <div class="plan-budget-scale" id="planBudgetScale"></div>
+              </div>
+            </div>
+          </div>
+          <div class="plan-card plan-card--tasks">
+            <div class="plan-card-head">
+              <span class="plan-card-title" id="planTasksTitle">题目</span>
+              <button type="button" class="plan-tasks-all" id="planTasksAll">全选</button>
+            </div>
+            <div class="plan-task-chips" id="planTaskChips" role="group" aria-label="题目"></div>
+          </div>
+        </section>
+
         <section class="dataset-meta" id="datasetMeta"></section>
 
         <section class="table-wrapper">
@@ -146,6 +175,7 @@
             </div>
           </div>
           <section class="table-note" id="tableNote" hidden></section>
+          <section class="table-note plan-note" id="planNote" hidden></section>
         </section>
 
         <section class="chart-section" id="chartSection" style="display: none;">
@@ -272,6 +302,6 @@
       </div>
     </div>
 
-    <script src="assets/app.js?v=20261203-cover-final-2" type="module"></script>
+    <script src="assets/app.js?v=20261205-plan-1" type="module"></script>
   </body>
 </html>
