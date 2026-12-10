@@ -24,8 +24,10 @@ import { fileURLToPath } from "node:url";
 import {
   CNY_PER_USD,
   convertCurrency,
+  getCodeV3StatusTone,
   isCodeV3AuxiliaryHeader,
   parseCodeV3RankGrade,
+  parseCodeV3StatusPrice,
   parseCurrencyValue,
   parseCsv,
   parseModelTier,
@@ -807,6 +809,20 @@ function parseTaskCell(value) {
   if (/^failed/i.test(text)) {
     const detail = /^failed\s*\(([^)]*)\)/i.exec(text)?.[1] ?? null;
     return { status: "failed", detail };
+  }
+
+  // 状态文字带括号价格：Timeout(132.23) 表示这次运行超时，但按刊例价计费。
+  // 语调复用 benchmark-domain.js 的同一份名单，页面与脚本不各认一套状态。
+  const statusPrice = parseCodeV3StatusPrice(text);
+  if (statusPrice) {
+    const price = parseCurrencyValue(statusPrice.price);
+    return {
+      status: getCodeV3StatusTone(text) ?? "unknown",
+      label: statusPrice.label,
+      currency: price?.currency ?? null,
+      listNative: round(price ? price.amount : null, 4),
+      listCny: price ? round(convertCurrency(price.amount, price.currency, "CNY"), 4) : null,
+    };
   }
 
   const parsed = parseCodeV3RankGrade(text);
