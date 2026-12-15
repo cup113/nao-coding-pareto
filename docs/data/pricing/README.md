@@ -38,6 +38,8 @@
 - 469 与 1299 的杠杆倒挂（3.30× > 3.23×）是实际数据，不是手误；不要按价格顺序“修正”。
 - `addPlans[]`：目标模型在上游没有某个套餐时，克隆 donor 的同套餐。`target_family`、`from_family`、`plan_ids` 都显式列出，不用通配。
 - 目前两条借用：GPT-6 Astra ← GPT-6.2 Astra、GPT-6.1 Sol ← GPT-6.2 Sol，各补 6 个 OpenAI 在售套餐；借用值直接复制，不做价格缩放，`confidence = 推导值`，另带 `borrowConfidence` 和 `borrowedFrom`。
+- `scripts/model-aliases.json`：模型名别名（`overrides`：榜单模型名 → 杠杆表 family），先于上面的修正与借用生效，用来处理「榜单里的模型在杠杆表中换了名字或快照」的情况。
+- 目前一条整档借用：`DeepSeek V4.1 Flash 1214` → `DeepSeek V4.1 Flash 1017`。1214 于 12-14 上线，杠杆快照仍是 12-04（表中只有 1017），各平台套餐口径未变，因此直接沿用 1017 的 max 档倍率，按推导值处理；1214 的 67 个套餐与 1017 的 max 档逐一相同。别名层不带 `borrowedFrom`，页面不额外标注；源页重新生成后删掉这条并重跑 `build_plan_pricing.mjs` 即可恢复实测值。
 - 命中 0 行、同一行命中多条、donor 缺失、短名重复都会让构建失败；源表日期变化时旧记录标 `待复核`，`--strict-stale` 直接失败。
 
 ## 显示短名
@@ -55,7 +57,7 @@ node scripts/build_plan_pricing.mjs
 
 `extract_leverage.mjs` 从 `cost/model-plan-chart.pages.dev.html` 中按大括号匹配取出 `const DATA`，在隔离的 `vm` 上下文求值，然后写出 CSV。页面更新后重跑即可；脚本会校验点数量、套餐引用和杠杆异常，并打印摘要。
 
-`build_plan_pricing.mjs` 用 `docs/data/code_v3/` 下最新的月榜 CSV，把模型行与杠杆表按模型名归一化后合并，再应用 `scripts/leverage-overrides.json` 的人工修正/借用和 `scripts/plan-display.json` 的短名；无法匹配的模型会保留等级但标记为 `unmatched`，不会猜测映射。可用 `--overrides`、`--display` 指定其他文件，`--strict-stale` 在修正记录过期时直接失败。
+`build_plan_pricing.mjs` 用 `docs/data/code_v3/` 下最新的月榜 CSV，把模型行与杠杆表按模型名归一化（先查 `scripts/model-aliases.json` 的别名，再按名称归一化）后合并，再应用 `scripts/leverage-overrides.json` 的人工修正/借用和 `scripts/plan-display.json` 的短名；无法匹配的模型会保留等级但标记为 `unmatched`，不会猜测映射。可用 `--overrides`、`--display` 指定其他文件，`--strict-stale` 在修正记录过期时直接失败。
 
 ## 来源与致谢
 
